@@ -42,3 +42,63 @@
 }
 
 #empfaenger {overflow-wrap:anywhere; color:var(--orange); margin-bottom:8px;}
+
+#bereiche {border-bottom:1px solid var(--linie);padding-bottom:22px;}
+#bereiche button {padding:8px 14px;}
+.orga #bereiche button:not([aria-pressed=true]) {border-color:var(--linie);}
+.orga #bereiche button:hover {border-color:currentColor;}
+.editor {display:grid;gap:24px;min-width:0;}
+.editor__kopf {display:grid;gap:12px;max-width:680px;}
+.editor__kopf h2 {font-size:clamp(34px,4vw,48px);color:var(--orange);}
+.editor__felder {display:grid;gap:16px;align-items:end;grid-template-columns:1fr 1fr minmax(110px,.5fr) auto;}
+.editor__zeile {border-top:1px solid var(--linie);padding:20px 0;}
+.editor__zeile summary {font-weight:600;cursor:pointer;overflow-wrap:anywhere;min-height:32px;}
+.editor__zeile[open] summary {margin-bottom:20px;color:var(--orange);}
+.editor__zeile label {font-size:15px;}
+.editor__zeile :is(input,textarea,select) {font-size:17px;width:100%;}
+.editor__zeile textarea {resize:vertical;min-height:100px;border-radius:10px;background:var(--nacht-2);color:inherit;
+  font-family:inherit;line-height:1.4;padding:12px;border:1px solid #fff1d288;}
+.editor--festival .editor__felder,.editor--chronik .editor__felder,.editor--dienste .editor__felder,.editor--programm .editor__felder {grid-template-columns:repeat(2,minmax(0,1fr));}
+.editor label:has(textarea) {grid-column:1/-1;}
+.editor__felder strong {align-self:center;}
+.orga .editor .entfernen {border:0;text-decoration:underline;text-underline-offset:4px;justify-self:start;}
+.editor>button {justify-self:start;}
+.editor__rand {position:sticky;bottom:0;background:var(--nacht);border-top:2px solid var(--orange);padding:16px 0 max(16px,env(safe-area-inset-bottom));
+ display:flex;gap:14px;align-items:center;justify-content:flex-end;font-size:15px;}
+.editor__rand p:first-child {margin-right:auto;}
+.orga .editor__rand button:not(.knopf) {background:var(--orange);color:var(--nacht);}
+.editor__rand button:disabled {opacity:.55;cursor:default;}
+.editor__rand [role=status],.saldo {color:var(--orange);}
+.orga #login #erst {justify-self:start;border:none;padding:0;text-decoration:underline;text-underline-offset:4px;}
+@media(max-width:740px){
+  .editor__felder {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  .editor__rand {flex-wrap:wrap;font-size:14px;gap:8px;}
+  .editor__rand p:first-child {width:100%;}
+  .editor__rand p:nth-child(2) {flex:1;}
+  .editor__rand button {font-size:14px;}
+  .editor__felder input,.editor__felder select {padding:10px;}
+  .editor--festival .editor__felder {grid-template-columns:minmax(0,1fr);}
+  .orga #bereiche {gap:6px;}
+}
+
+.orga #bereich-mobil {display:none;}
+.editor input,.editor textarea,.editor select {scroll-margin-bottom:145px;}
+@media(max-width:850px) {
+  .orga #bereiche {display:none;}
+  .orga #bereich-mobil {display:grid;margin:18px 0 26px;}
+  #bereich-auswahl {color:var(--orange);border-color:var(--orange);background:var(--nacht);}
+  .orga:has(#pult:not([hidden])) main {padding-top:20px;}
+  .orga .leiste h1 {font-size:clamp(32px,8.5vw,46px);}
+  .orga #bilanz {font-size:16px;}
+  .editor__kopf {gap:6px;}
+  .editor__kopf p {font-size:16px;}
+  .editor {gap:14px;}
+}
+@media(max-width:360px) {
+  .orga .kopf {gap:8px;}
+  .orga .kopf a {font-size:14px;}
+  .orga .kopf button:not(.knopf) {font-size:14px;padding:8px;}
+}
+
+#sitzungswarnung {position:sticky;top:0;z-index:3;background:var(--orange);color:var(--nacht);font-weight:650;
+  font-size:16px;padding:12px 16px;text-align:center;}

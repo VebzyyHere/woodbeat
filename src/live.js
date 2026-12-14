@@ -185,9 +185,7 @@ export function toPercent(anzahl, voters) {
 // ZUSAGEN
 //
 // Öffentlich ist ausschließlich die ZAHL. Namen liegen in der
-// Datenbank und sind nur über das Supabase-Dashboard einsehbar —
-// die Seite fragt sie nie ab. Deshalb gibt es hier bewusst kein
-// `rsvp_list()`, sondern nur `rsvp_count()` und `my_rsvp()`.
+// Datenbank. Die Gästeliste sieht nur die freigeschaltete Orga.
 // ============================================================
 
 /** Die eigene Zusage — liegt zusätzlich lokal, damit das Formular gefüllt ist. */
@@ -197,8 +195,8 @@ export const eigeneZusage = () => lies(RSVP_KEY, null);
  * Zusage speichern.
  * @returns {Promise<boolean>} true = beim Server angekommen
  */
-export async function saveRsvp({ name, ticket, notiz }) {
-  const zusage = { name, ticket, notiz };
+export async function saveRsvp({ name, ticket, notiz, plan }) {
+  const zusage = { name, ticket, notiz, ...(plan ? { plan } : {}) };
   schreib(RSVP_KEY, { ...zusage, ausstehend: liveEnabled() });
   if (!liveEnabled()) return false;
   const ok = await rpc('upsert_rsvp', {
@@ -206,6 +204,7 @@ export async function saveRsvp({ name, ticket, notiz }) {
     p_name: name,
     p_ticket: ticket,
     p_note: notiz || null,
+    p_plan: plan || {},
   });
   if (ok !== null) schreib(RSVP_KEY, zusage);
   return ok !== null;

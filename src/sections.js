@@ -50,7 +50,11 @@ export function renderLineup(liste, hinweis) {
     const kopf = el('span', 'slot__name disp', name || act.rolle);
     zeile.append(kopf);
     if (name) {
-      zeile.append(el('span', 'slot__info mono', [act.rolle, act.genre].filter(Boolean).join(' · ')));
+      const profil = el('details','slot__profil');
+      profil.append(el('summary','slot__info mono', [act.rolle, act.genre].filter(Boolean).join(' · ')));
+      if (act.bio) profil.append(el('p',null,act.bio));
+      if (act.track) profil.append(el('p',null,'Lieblingstrack · ' + act.track));
+      zeile.append(act.bio || act.track ? profil : el('span','slot__info mono',profil.firstElementChild.textContent));
     } else {
       const anfrage = el('button', 'slot__frei', 'Slot anfragen');
       anfrage.type = 'button';
@@ -70,19 +74,24 @@ export function renderLineup(liste, hinweis) {
  * Mitternacht (z. B. 01:00 Afterhour) werden bewusst dem Vorabend
  * zugeschlagen, so wie es auf einem Festival auch gelesen wird.
  */
+function ortszeit() {
+  const format = new Intl.DateTimeFormat('de-DE', {
+    timeZone:'Europe/Berlin',weekday:'long',hour:'2-digit',minute:'2-digit',
+  });
+  const zeit = Object.fromEntries(format.formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return { tag: TIMETABLE.findIndex(t=>t.day===zeit.weekday), stunde:Number(zeit.hour), minute:Number(zeit.minute) };
+}
 function festivalTag() {
-  const jetzt = new Date();
-  const start = new Date(FESTIVAL.startISO);
+  const { tag, stunde } = ortszeit();
   // Die Afterhour gehört zum Programm des Vorabends.
-  if (jetzt.getHours() < 6) jetzt.setDate(jetzt.getDate() - 1);
-  return (jetzt.getDay() - start.getDay() + 7) % 7;
+  return Math.max(0,tag - Number(stunde < 6));
 }
 
 function laufenderSlot(tagIndex) {
   if (phase() !== 'live' || tagIndex !== festivalTag()) return -1;
-  const jetzt = new Date();
+  const jetzt = ortszeit();
   const minuten = (h, m) => (h < 6 ? h + 24 : h) * 60 + m;
-  const aktuell = minuten(jetzt.getHours(), jetzt.getMinutes());
+  const aktuell = minuten(jetzt.stunde, jetzt.minute);
   return TIMETABLE[tagIndex].slots.findLastIndex(({ time }) => {
     const [h, m] = time.split(':').map(Number);
     return minuten(h, m) <= aktuell;
@@ -133,7 +142,7 @@ export function renderLaufplan(reiterWurzel, listeWurzel) {
       if (i === jetztIndex) zeile.setAttribute('data-jetzt', '');
       zeile.append(el('span', 'lauf__zeit disp', slot.time));
       const text = el('div', 'lauf__text');
-      text.append(el('p', 'lauf__titel', slot.title));
+      text.append(el('p', 'lauf__titel', [slot.title,slot.act].filter(Boolean).join(' · ')));
       if (slot.note) text.append(el('p', 'lauf__notiz', slot.note));
       zeile.append(text);
       if (i === jetztIndex) zeile.append(el('span', 'lauf__jetzt mono', 'Jetzt'));
@@ -145,7 +154,25 @@ export function renderLaufplan(reiterWurzel, listeWurzel) {
   zeichne();
 
   // Bei geöffneter Seite wandert der Jetzt-Marker zum nächsten Slot.
+  function liveStand() {
+    const el = document.getElementById('live-jetzt');
+    el.hidden = phase() !== 'live';
+    if (el.hidden) return;
+    const tag = festivalTag();
+    const nr = laufenderSlot(tag);
+    const plan = TIMETABLE[tag].slots;
+    const jetzt = plan[nr];
+    const danach = plan[nr+1] || TIMETABLE[tag+1]?.slots[0];
+    const wann = plan[nr+1] ? '' : (TIMETABLE[tag+1]?.day || '') + ' ';
+    const text = [
+      jetzt && 'Jetzt · ' + (jetzt.act || jetzt.title),
+      danach && 'Danach · ' + wann + danach.time + ' Uhr · ' + (danach.act || danach.title),
+    ].filter(Boolean).join('   /   ');
+    if (el.textContent !== text) el.textContent = text;
+  }
+  liveStand();
   function aktualisieren() {
+    liveStand();
     if (document.hidden) return;
     const jetzt = laufenderSlot(aktiv);
     const bisher = Array.from(listeWurzel.children).findIndex(k => k.hasAttribute('data-jetzt'));
@@ -193,6 +220,7 @@ export function renderTickets(wurzel, hinweis) {
 }
 
 export function renderBar(wurzel) {
+  wurzel.replaceChildren();
   for (const gruppe of BAR) {
     const block = el('div', 'bar__gruppe');
     block.append(el('h4', 'bar__kategorie mono', gruppe.kategorie));

@@ -92,6 +92,7 @@
           <h2 class="titel disp dehnen" id="datum-titel">Zurück aufs<br/><em>Stückle.</em></h2>
           <p class="text">2021 hatten wir eine Schnapsidee. Heute quetschen wir eine Bühne, Licht, Nebel und ordentlich Bass auf sechs bis acht Meter Gartenbreite. Zum Glück geht’s nach hinten noch ein paar hundert Meter weiter.</p>
           <p class="text">Übers Wochenende kommen 60 bis 80 Freundinnen und Freunde zusammen. Freitags schleppen wir gemeinsam die Boxen. Abends legen wir füreinander auf.</p>
+          <p class="text" id="festival-info" hidden></p>
           <p class="text" id="motto"></p>
           <p class="text" id="datum-intro"></p>
         </div>
@@ -133,6 +134,7 @@
           <h3 class="untertitel disp">Zeitplan</h3>
           <div class="reiter" role="tablist" aria-label="Festivaltag" id="tag-reiter"></div>
         </div>
+        <p id="live-jetzt" role="status" hidden></p>
         <ol class="laufplan__liste" id="lauf-liste" role="tabpanel"></ol>
       </div>
     </section>
@@ -157,13 +159,16 @@
       <div class="bar raster auf" id="bar">
         <h3 class="bar__titel disp">An der Bar</h3>
         <div class="bar__spalten" id="bar-liste"></div>
+        <p class="text" id="bar-status" hidden>Preise gerade nicht abrufbar. Die Angaben sind der letzte verfügbare Stand.</p>
       </div>
     </section>
 
     <!-- ================= 05 RÜCKBLICK ================= -->
     <section class="sek rueckblick" id="rueckblick" aria-labelledby="rueckblick-titel">
       <p class="rueckblick__jahr disp" aria-hidden="true" id="rueckblick-geist"></p>
-      <div class="raster auf rueckblick__inhalt">
+      <h2 class="untertitel disp">WoodBeat seit 2021</h2>
+      <div id="jahre" role="group" aria-label="Rückblick auswählen"></div>
+      <div class="raster auf rueckblick__inhalt" aria-live="polite">
         <h2 class="pinsel rueckblick__nr" id="rueckblick-titel"></h2>
         <p class="rueckblick__text" id="rueckblick-text"></p>
         <div class="rueckblick__bilder" id="rueckblick-bilder"></div>
@@ -175,6 +180,7 @@
       <h2 class="titel disp dehnen" id="praktisch-titel">Gut zu <em>wissen.</em></h2>
 
       <nav class="spruenge" aria-label="Direkt zu den Infos">
+        <a href="#stueckle">Stückle-Plan</a>
         <a href="#packliste">Packliste</a>
         <a href="#kodex">Unsere Regeln</a>
         <a href="#crew">Mithelfen</a>
@@ -195,6 +201,12 @@
         </div>
       </div>
 
+      <div id="stueckle" class="rundgang">
+        <h3 class="untertitel disp">Immer geradeaus.</h3>
+        <p>Sechs bis acht Meter breit, ein paar hundert Meter lang. Unser kleiner Rundgang ist eine Skizze. Den echten Standort gibt’s nur in der Gruppe.</p>
+        <div class="strecke" role="group" aria-label="Orte auf dem Stückle"></div>
+        <div id="station" aria-live="polite"></div>
+      </div>
       <div class="camp" role="group" aria-label="Am Lagerfeuer">
         <img src="/camp.webp" alt="Feuerschale, Kühlbox und Zelt unter einer Lichterkette" width="1540" height="770" loading="lazy" />
         <button type="button" aria-label="Feuerschale" aria-pressed="false" aria-controls="lagertext">+</button>
@@ -250,10 +262,14 @@
           <p id="pass-ticket"></p>
           <p id="pass-beitrag"></p>
           <p id="pass-crew"></p>
+          <p id="pass-plan"></p>
           <a class="sprung-link" href="#crew">Zu den Teams</a>
+          <a class="sprung-link" href="#programm">Zum DJ-Slot</a>
+          <button type="button" class="knopf knopf--orange" id="pass-download">Pass speichern</button>
         </div>
       </section>
-      <p id="einladung" role="status" hidden></p>
+      <div id="einladung" role="status" hidden></div>
+      <button type="button" id="absagen" class="knopf knopf--rand-dunkel" hidden>Einladung absagen</button>
       <form class="rsvp" id="rsvp-form" method="post" novalidate>
         <div class="feld">
           <label class="feld__label mono" for="rsvp-name">Dein Name</label>
@@ -264,6 +280,12 @@
           <legend class="feld__label mono">Dein Ticket</legend>
           <div class="reiter reiter--dunkel" id="rsvp-ticket"></div>
         </fieldset>
+        <fieldset class="feld rsvp-plan">
+          <legend class="feld__label mono">Für die Planung (optional)</legend>
+          <label>Anreise<select name="anreise"><option value="">Offen</option><option>Freitag</option><option>Samstag</option><option>Sonntag</option></select></label>
+          <label>Camping<select name="zelt"><option value="">Offen</option><option>Ja</option><option>Nein</option></select></label>
+          <label>Essen<select name="essen"><option value="">Offen</option><option>Gemischt</option><option>Vegetarisch</option><option>Vegan</option><option>Selbstversorgung</option></select></label>
+        </fieldset>
         <div class="feld">
           <label class="feld__label mono" for="rsvp-notiz">Anmerkung (optional)</label>
           <input class="feld__eingabe" id="rsvp-notiz" name="notiz" type="text"
@@ -271,7 +293,7 @@
         </div>
         <p class="rsvp__status" id="rsvp-status" aria-live="polite"></p>
         <div class="rsvp__aktion">
-          <button class="knopf knopf--dunkel knopf--gross disp" type="submit" id="rsvp-senden">Ich bin dabei</button>
+          <button class="knopf knopf--dunkel knopf--gross disp" type="submit" id="rsvp-senden" disabled>Ich bin dabei</button>
           <button class="knopf knopf--rand-dunkel" type="button" id="rsvp-loeschen" hidden>Eintrag löschen</button>
         </div>
         <p class="rsvp__hinweis" id="rsvp-hinweis"></p>
@@ -305,6 +327,7 @@
     </div>
     <p id="dj-status" role="status"></p>
   </dialog>
+  <button id="neustand" class="knopf knopf--orange" hidden>Neuen Festivalplan laden</button>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

@@ -1,11 +1,13 @@
 import { FESTIVAL, TEAMS, TICKETS } from './data.js';
 import { eigeneZusage, getVoterId } from './live.js';
+import { zeiten } from './plan.js';
 import { anfrage } from './team-api.js';
 
 const $ = id => document.getElementById(id);
 const entscheidung = { offen: 'Angefragt', ja: 'Bestätigt', nein: 'Abgelehnt' };
 
 export function initPass() {
+  const absagen = $('absagen');
   const pass = $('pass');
   const info = $('team-info');
   const form = $('rsvp-form');
@@ -30,7 +32,7 @@ export function initPass() {
     name.className = 'disp';
     name.textContent = titel;
     const beschreibung = document.createElement('p');
-    beschreibung.textContent = text;
+    beschreibung.textContent = [zeiten[team],text].filter(Boolean).join(' · ');
     const status = document.createElement('span');
     status.className = 'mono';
     const knopf = document.createElement('button');
@@ -69,7 +71,9 @@ export function initPass() {
     $('team-link').textContent = dabei ? 'Zu meinem Pass' : 'Zur Zusage';
     info.textContent = hinweis;
     pass.hidden = !dabei;
+    absagen.hidden = !code || !!ich || !!stand?.verbunden || !stand;
     if (dabei) {
+      $('pass-plan').textContent = [ich.plan?.anreise, ich.plan?.essen, ich.plan?.zelt === 'Ja' ? 'Camping' : ''].filter(Boolean).join(' · ');
       $('pass-name').textContent = ich.name;
       $('pass-wann').textContent = FESTIVAL.datumBekannt ? FESTIVAL.datumKurz : FESTIVAL.saison;
       const ticket = TICKETS.find(t => t.key === ich.ticket);
@@ -77,12 +81,12 @@ export function initPass() {
       $('pass-beitrag').textContent = stand.bezahlt ? 'Beitrag bestätigt ✓' :
         'Beitrag noch nicht bestätigt. Den PayPal-Pool schickt dir die Orga privat.';
       $('pass-crew').textContent = Object.entries(stand.wunsch)
-        .map(([team, wert]) => TEAMS[team][0] + ' · ' + entscheidung[wert]).join(' / ');
+        .map(([team, wert]) => [TEAMS[team][0],entscheidung[wert],zeiten[team]].filter(Boolean).join(' · ')).join(' / ');
     }
     einladung.replaceChildren();
     einladung.hidden = !code && !stand?.verbunden;
-    if (stand?.verbunden) {
-      einladung.textContent = 'Deine Zusage ist mit einer persönlichen Einladung verbunden.';
+    if (stand?.verbunden || stand?.abgesagt) {
+      einladung.textContent = stand.abgesagt ? 'Schade, bis zum nächsten Mal! Die Orga sieht deine Absage.' : 'Deine Zusage ist mit einer persönlichen Einladung verbunden.';
       code = null;
       try { sessionStorage.removeItem(codeKey); } catch { /* optional */ }
     } else if (code) {
@@ -112,7 +116,7 @@ export function initPass() {
     try {
       const daten = await anfrage('/rest/v1/rpc/wb_gast', {
         geraet: ich && !ich.ausstehend ? getVoterId() : null, aktion, bereich,
-        code: aktion === 'einloesen' ? code : null,
+        code: ['einloesen','absagen'].includes(aktion) ? code : null,
       });
       if (nr !== lauf) return;
       if (!daten?.teams) throw new Error();
@@ -121,7 +125,7 @@ export function initPass() {
         : aktion === 'zurueck' ? 'Dein Wunsch wurde zurückgezogen.' : '';
     } catch (e) {
       if (nr !== lauf) return;
-      if (aktion === 'einloesen') {
+      if (['einloesen','absagen'].includes(aktion)) {
         schreibt = false;
         zeichne();
         einladung.prepend(e.status === 400 ? 'Link ungültig, abgelaufen oder schon benutzt. ' : 'Verbindung fehlgeschlagen. ');
@@ -133,6 +137,9 @@ export function initPass() {
     schreibt = false;
     zeichne();
   }
+  absagen.onclick = () => {
+    if (!schreibt && confirm('Für dieses Wochenende absagen? Damit ist der Link verbraucht.')) laden('absagen');
+  };
   form.addEventListener('zusage', () => {
     stand = null;
     schreibt = false;

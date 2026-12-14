@@ -2,26 +2,24 @@
 
 Die [Festivalseite](https://vebzyyhere.github.io/woodbeat/) bleibt offen. Der [Orga-Bereich](https://vebzyyhere.github.io/woodbeat/orga.html) benötigt ein bestätigtes persönliches Konto und eine separate Freigabe. Der öffentliche Link, der Browser eines Gastes und ein Einladungslink reichen dafür jeweils nicht aus.
 
-## Erstes Konto und weitere Orga-Mitglieder
+## Anmeldung und Orga-Zugänge
 
-1. Im [WoodBeat-Projekt unter Authentication → Users](https://supabase.com/dashboard/project/fvuseciopsycvdvabxbp/auth/users) ein persönliches Konto mit E-Mail und einem eigenen starken Passwort anlegen. Eine Adresse nur dann als bestätigt markieren, wenn die Identität geprüft ist. Ein vorhandenes bestätigtes Konto kann direkt verwendet werden.
-2. Im [SQL-Editor](https://supabase.com/dashboard/project/fvuseciopsycvdvabxbp/sql/new) die Beispieladresse ersetzen und die folgende Freigabe ausführen. Echte Adressen und Passwörter gehören nie in Git oder die Website.
+1. Im [Orga-Login](https://vebzyyhere.github.io/woodbeat/orga.html) **Erster Zugang · Passwort festlegen** wählen, die freigegebene E-Mail und ein neues, eigenes Passwort mit mindestens zwölf Zeichen eingeben.
+2. **Bestätigungsmail anfordern** auswählen und den Link im eigenen Postfach öffnen. Für die Weiterleitung gelten die URL-Einstellungen des Supabase-Projekts. Anschließend den Orga-Login erneut öffnen und mit E-Mail und Passwort anmelden.
+3. Das Verwaltungskonto kann unter **Zugänge** weitere E-Mail-Adressen freischalten und die Freigabe zurücknehmen. Diese Personen können Gästedaten und die Kasse einsehen, Beiträge und Helfer bestätigen und öffentliche Inhalte bearbeiten. Nur die Verwaltung darf weitere Konten freigeben. Die Freigabe versendet keine Nachrichten. Den Orga-Link persönlich weitergeben.
 
-```sql
-insert into wb_team.orga(email)
-select lower(email) from auth.users
-where lower(email) = lower('name@example.org')
-  and email_confirmed_at is not null and deleted_at is null
-on conflict do nothing returning email;
-```
+**Wenn die Bestätigungsmail fehlt** zuerst Spam und die genaue Adresse prüfen. Supabase beschränkt den Standardversand auf Projektteam-Adressen. Für externe Adressen im [Projekt](https://supabase.com/dashboard/project/fvuseciopsycvdvabxbp/auth/users) einen eigenen SMTP-Versand konfigurieren oder das Konto dort nach persönlicher Identitätsprüfung unter Authentication → Users anlegen. Nur die Eigentümerin oder der Eigentümer des Postfachs sollte das Passwort kennen. Eine bestehende Freigabe bleibt beim Anlegen des Kontos erhalten. Bestätigte Konten melden sich direkt an.
 
-3. Der Eintrag muss für eine neue Freigabe genau die gewünschte Adresse zurückgeben. Mit diesem Konto beim Orga-Login anmelden. Beim Neuladen und nach Ablauf der Sitzung ist eine erneute Anmeldung erforderlich.
+## Änderungen ohne Programmierkenntnisse
 
-Zum Entziehen der Freigabe die passende Adresse direkt im SQL-Editor entfernen. Jede neue Orga-Anfrage prüft die Liste erneut. Vor einem Kontowechsel oder einer Änderung der E-Mail die alte Adresse entfernen.
+Wähle am Handy unter **Bereich** oder am Rechner in der oberen Navigation das gewünschte Thema. Zum Ändern den Eintrag direkt antippen. Erst **Veröffentlichen** und die anschließende Bestätigung schalten Änderungen frei. Beim Wechsel mit einem offenen Entwurf fragt die Seite nach. Wenn eine andere Person denselben Bereich bereits gespeichert hat, die eigenen Änderungen kurz notieren, **Aktualisieren** wählen und den neuen Stand ergänzen.
 
-```sql
-delete from wb_team.orga where email = lower('name@example.org');
-```
+- **Getränkepreise** enthält Name, Kategorie und Preis in Euro. Punkt und Komma funktionieren, bei kostenlosen Getränken 0 eintragen. Artikel lassen sich hinzufügen oder entfernen. Gleiche Kategorien erscheinen gemeinsam. Die Karte lädt beim Seitenaufruf und spätestens nach 45 Sekunden im aktiven Tab neu, sofern eine Verbindung besteht.
+- **Programm & DJs** verbindet Zeitplan und Line-up. Für einen freien Slot eine Slot-Bezeichnung eintragen. Für einen bestätigten Auftritt den freigegebenen Künstlernamen ergänzen. Musikrichtung, Lieblingstrack und Steckbrief sind optional. Nach Mitternacht den tatsächlichen Kalendertag wählen. Die Afterhour steht im Zeitplan beim Vorabend. DJ-Anfragen werden weiterhin als persönliche Nachricht vorbereitet.
+- **Festival** enthält Motto, öffentliche Hinweise und das Freitagsdatum. Der Countdown wechselt mit dem Datum zur Anreise am Freitag um 15 Uhr. Am Sonntag um 15 Uhr endet der Live-Modus. Änderungen am Programm, an den Diensten, am Rückblick und am Termin erscheinen beim nächsten Aufruf oder über den Hinweis auf den neuen Plan.
+- **Schichten** legt die öffentliche Zeit pro Team fest. **Teams** ist für die Freigabe der Personen und das Öffnen und Schließen der Teams gedacht.
+- **Rückblick** sammelt freigegebene Geschichten pro Jahr. Keine privaten Daten, Adressen oder Bilder ohne vorheriges Einverständnis veröffentlichen.
+- **Gäste** zeigt zusätzlich freiwillige Angaben zu Camping, Anreise und Essen. Einladungen können vor der Zusage auch direkt abgesagt werden. Der Pass kann als PNG gespeichert werden. Er enthält keine Bezahl- oder Zugangsdaten.
 
 ## Einladungen und Zusagen
 
@@ -34,13 +32,13 @@ delete from wb_team.orga where email = lower('name@example.org');
 
 ## Beiträge
 
-Der Betrag auf dem Pass entspricht der Ticketart. Die Orga prüft den tatsächlichen Zahlungseingang außerhalb der Seite und bestätigt ihn im Bereich **Gäste**. Die Summen dort zählen ausschließlich aktuell bestätigte Tickets. Nach Änderungen an Name oder Ticket den Eintrag prüfen. Über **Wieder öffnen** lässt sich eine Bestätigung zurücknehmen. Kein Zugriff auf PayPal, kein automatisches Einziehen, keine Erstattung und keine Buchführung. Zahlungsbelege getrennt aufbewahren. Bei gleichen Namen vor der Zuordnung nachfragen.
+Der Betrag auf dem Pass entspricht der Ticketart. Die Orga prüft den tatsächlichen Zahlungseingang außerhalb der Seite und bestätigt ihn im Bereich **Gäste**. Die Summen dort zählen ausschließlich aktuell bestätigte Tickets. Nach Änderungen an Name oder Ticket den Eintrag prüfen. Über **Wieder öffnen** lässt sich eine Bestätigung zurücknehmen. Unter **Kasse** können zusätzliche Einnahmen und Ausgaben mit Bezeichnung und Betrag erfasst werden. Das Dashboard berechnet den Saldo zusammen mit den bestätigten Beiträgen. Ticketbeiträge bitte nicht doppelt eintragen. Kein Zugriff auf PayPal, kein automatisches Einziehen, keine Erstattung und keine Buchführung. Zahlungsbelege getrennt aufbewahren. Bei gleichen Namen vor der Zuordnung nachfragen.
 
 Die private Kostenaufteilung und mögliche Zahlungen für Tickets oder Getränke getrennt beurteilen. Vor dem Einsammeln die aktuellen [deutschen PayPal-Bedingungen](https://www.paypal.com/de/legalhub/paypal/useragreement-full) und die Bedingungen für den konkreten Pool prüfen. Ein privater Gästekreis allein klärt die rechtliche Einordnung nicht.
 
 ## Technische Hinweise
 
-Die bestehende Datenbank hat die Erweiterung bereits. Für ein neues Projekt zuerst `supabase/setup.sql`, anschließend einmal `supabase/crew.sql` ausführen. Das Schema `wb_team` bleibt außerhalb der öffentlich exponierten API-Schemas. Gast- und Orga-Funktionen haben getrennte Rechte. Die Anmeldung verwendet Supabase Auth mit E-Mail und Passwort, der Zugriffstoken bleibt im Speicher des Orga-Tabs. Die Website enthält ausschließlich den öffentlichen Projektschlüssel.
+Die bestehende Datenbank hat die Erweiterung bereits. Für ein neues Projekt zuerst `supabase/setup.sql`, anschließend einmal `supabase/crew.sql` und dann `supabase/planung.sql` ausführen. Für eine neue Installation das erste Verwaltungskonto im Supabase SQL-Editor per `insert into wb_team.orga(email,verwaltung) values (lower('name@example.org'),true);` mit der richtigen Adresse freigeben. Keine echten Adressen im Repository speichern. Das Schema `wb_team` bleibt außerhalb der öffentlich exponierten API-Schemas. Gast- und Orga-Funktionen haben getrennte Rechte. Die Anmeldung verwendet Supabase Auth mit E-Mail und Passwort, der Zugriffstoken bleibt im Speicher des Orga-Tabs. Die Website enthält ausschließlich den öffentlichen Projektschlüssel.
 
 Vor dem nächsten Festival Zusagen, Beiträge und Privatsphäre mit der Orga prüfen. Der Datenbestand ist für eine Ausgabe ausgelegt. Verbrauchte Einladungen und nicht mehr benötigte Einträge nach Absprache mit der Orga entfernen.
 

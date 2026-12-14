@@ -2,7 +2,7 @@
 // WER KOMMT
 //
 // Öffentlich steht hier ausschließlich die ZAHL. Namen gehen in die
-// Datenbank und sind nur über das Supabase-Dashboard einsehbar —
+// Datenbank und sind für die freigeschaltete Orga einsehbar —
 // die Seite fragt die Liste nie ab. Das war eine bewusste
 // Entscheidung des Organisators gegen den sozialen Effekt einer
 // sichtbaren Gästeliste.
@@ -66,6 +66,9 @@ function baueTicketwahl(wurzel) {
   });
 
   function waehle(key) {
+    const zelt = wurzel.closest('form').elements.zelt;
+    zelt.parentElement.hidden = key === 'day';
+    if (key === 'day') zelt.value = '';
     for (const knopf of knoepfe) {
       knopf.setAttribute('aria-pressed', String(knopf.dataset.ticket === key));
     }
@@ -79,11 +82,13 @@ const gewaehltesTicket = (wurzel) =>
 export function initRsvp({ form, zaehler, aufteilung, ticketWahl, name, notiz, senden, loeschen, status }) {
   if (!form) return () => {};
 
+  senden.disabled = false;
   const meine = eigeneZusage();
   const waehleTicket = baueTicketwahl(ticketWahl);
   waehleTicket(meine?.ticket ?? TICKETS[0].key);
 
   if (meine) {
+    for (const key of ['anreise','zelt','essen']) form.elements[key].value = meine.plan?.[key] || '';
     name.value = meine.name;
     notiz.value = meine.notiz ?? '';
     senden.textContent = 'Eintrag ändern';
@@ -149,7 +154,8 @@ export function initRsvp({ form, zaehler, aufteilung, ticketWahl, name, notiz, s
     puls(9, 140);
     if (navigator.userActivation?.isActive) navigator.vibrate?.(12);
 
-    const angekommen = await saveRsvp({ name: gewaehlt, ticket, notiz: notiz.value.trim() });
+    const plan = Object.fromEntries(['anreise','zelt','essen'].map(key => [key,form.elements[key].value]));
+    const angekommen = await saveRsvp({ name: gewaehlt, ticket, notiz: notiz.value.trim(), plan });
     sperren(false);
     senden.textContent = 'Eintrag ändern';
     loeschen.hidden = false;

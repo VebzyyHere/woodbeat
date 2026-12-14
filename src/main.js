@@ -4,6 +4,8 @@ import '@fontsource-variable/familjen-grotesk/wght.css';
 import '@fontsource-variable/martian-mono/standard.css';
 import './style.css';
 import './wochenende.css';
+import './festival.css';
+import { planLaden } from './festival.js';
 import { initPass, initLicht } from './wochenende.js';
 
 import { initDj } from './dj.js';
@@ -16,109 +18,116 @@ import { teilen } from './teilen.js';
 import { reducedMotion } from './register.js';
 import {
   renderBar, renderFaq, renderKodex, renderLageplan, renderLaufplan, renderLineup,
-  renderMitbringen, renderPlaylist, renderRueckblick, renderSound, renderTickets, ticketKnoepfeVerbinden,
+  renderMitbringen, renderPlaylist, renderSound, renderTickets, ticketKnoepfeVerbinden,
 } from './sections.js';
 
 const $ = (wahl) => document.querySelector(wahl);
 
 // ---------- Kopf & Datum ----------
 
-const datumSteht = FESTIVAL.datumBekannt;
-$('#hero-wann').textContent = datumSteht ? FESTIVAL.datumKurz : FESTIVAL.saison;
-$('#motto').textContent = FESTIVAL.jahresmotto
-  ? `Unser Motto für ${FESTIVAL.jahr} ist „${FESTIVAL.jahresmotto}“.`
-  : `Das Motto für ${FESTIVAL.jahr} ist noch offen. Schickt eure Ideen in die Gruppe!`;
-function zeigeTermin(stand) {
-  const offen = stand === 'offen';
-  $('#tipp').hidden = datumSteht;
-  const texte = {
-    offen: `Im ${FESTIVAL.saison} ist es wieder so weit. Das genaue Wochenende verraten wir bis Silvester. Was ist dein Tipp?`,
-    verkuendet: `Wir sehen uns im ${FESTIVAL.saison}. Welches Wochenende, erfahrt ihr in der Gruppe. Bis dahin könnt ihr weitertippen.`,
-    vor: `${FESTIVAL.datumKurz} auf dem Stückle. Sag uns Bescheid, ob du dabei bist!`,
-    live: 'Was läuft gerade? Im Zeitplan ist der aktuelle Programmpunkt markiert.',
-    nach: 'Danke fürs Aufbauen, Auflegen, Mittanzen und Aufräumen!',
-  };
-  $('#datum-intro').textContent = texte[stand];
-  $('#dabei-zeile').textContent = [
-    datumSteht ? FESTIVAL.datumKurz : FESTIVAL.saison,
-    offen && 'Datum folgt bis Silvester',
-    FESTIVAL.locationShort,
-  ].filter(Boolean).join(' · ');
-}
-
-$('#ab-preis').textContent = `${FESTIVAL.abPreis}.`;
-
-baueBand();
-
-initCountdown($('.uhr'), zeigeTermin);
-
-// ---------- Sektionen ----------
-
-initPolls({ umfragen: $('#umfragen'), tipp: $('#tipp'), modus: $('#abstimmen-modus') });
-$('#abstimmen-teilen').addEventListener('click', () => {
-  teilen(auszaehlungAlsText(), new URL('#abstimmen', location.href).href);
-});
-
-renderSound($('#sound-bpm'), $('#sound-satz'), $('#sound-liste'));
-renderLineup($('#lineup-liste'), $('#lineup-hinweis'));
-initDj($('#dj'), $('#lineup-liste'));
-renderLaufplan($('#tag-reiter'), $('#lauf-liste'));
-renderPlaylist($('#spotify'));
-renderTickets($('#tickets-liste'), $('#tickets-hinweis'));
-renderBar($('#bar-liste'));
-renderRueckblick($('#rueckblick-titel'), $('#rueckblick-geist'), $('#rueckblick-text'), $('#rueckblick-bilder'));
-renderLageplan($('#lageplan-ort'), $('#lageplan-hinweise'));
-renderMitbringen($('#pack-liste'), $('#pack-stand'));
-renderKodex($('#kodex-liste'));
-renderFaq($('#faq-liste'));
-
-$('#rsvp-hinweis').textContent = RSVP.hinweis;
-const waehleTicket = initRsvp({
-  form: $('#rsvp-form'),
-  zaehler: $('#rsvp-zaehler'),
-  aufteilung: $('#rsvp-aufteilung'),
-  ticketWahl: $('#rsvp-ticket'),
-  name: $('#rsvp-name'),
-  notiz: $('#rsvp-notiz'),
-  senden: $('#rsvp-senden'),
-  loeschen: $('#rsvp-loeschen'),
-  status: $('#rsvp-status'),
-});
-ticketKnoepfeVerbinden(waehleTicket);
-initPass();
-initLicht();
-
-initAudio($('#ton'), $('#ton-label'), HINTERGRUND.soundcloud);
-// Verhindert zwei gleichzeitig laufende Tonquellen beim Wechsel zur Playlist.
-$('#spotify').addEventListener('click', (e) => {
-  const ton = $('#ton');
-  if (e.target.closest('button, a') && ton.getAttribute('aria-pressed') === 'true') ton.click();
-}, true);
-if (HINTERGRUND.soundcloud) {
-  const link = $('#song-link');
-  link.href = HINTERGRUND.soundcloud;
-  link.textContent = `Hintergrund-Song: ${HINTERGRUND.titel} ↗`;
-  link.hidden = false;
-}
+// Die Navigation und der Sound-Schalter bleiben auch bei langsamer Datenbank direkt nutzbar.
 initMenue();
 initNavZustand();
-initRevealErsatz();
-if (!reducedMotion) {
-  const funken = $('.funken');
-  for (let i = 0; i < 38; i++) {
-    const licht = document.createElement('i');
-    licht.style.left = `${Math.random() * 100}%`;
-    licht.style.top = `${55 + Math.random() * 45}%`;
-    licht.style.animationDuration = `${5 + Math.random() * 8}s`;
-    licht.style.animationDelay = `${-Math.random() * 13}s`;
-    funken.append(licht);
-  }
-  new IntersectionObserver(([e]) => funken.hidden = !e.isIntersecting).observe($('#top'));
-}
+initLicht();
+initAudio($('#ton'), $('#ton-label'), HINTERGRUND.soundcloud);
+planLaden().catch(() => { $('#bar-status').hidden = false; }).then(start);
 
-// Während des Festivals ist der Laufplan das Wichtigste — direkt hin.
-if (phase() === 'live' && !location.hash) {
-  document.getElementById('zeitplan')?.scrollIntoView();
+function start() {
+  const datumSteht = FESTIVAL.datumBekannt;
+  $('#hero-wann').textContent = datumSteht ? FESTIVAL.datumKurz : FESTIVAL.saison;
+  $('#motto').textContent = FESTIVAL.jahresmotto
+    ? `Unser Motto für ${FESTIVAL.jahr} ist „${FESTIVAL.jahresmotto}“.`
+    : `Das Motto für ${FESTIVAL.jahr} ist noch offen. Schickt eure Ideen in die Gruppe!`;
+  function zeigeTermin(stand) {
+    const offen = stand === 'offen';
+    $('#tipp').hidden = datumSteht;
+    const texte = {
+      offen: `Im ${FESTIVAL.saison} ist es wieder so weit. Das genaue Wochenende verraten wir bis Silvester. Was ist dein Tipp?`,
+      verkuendet: `Wir sehen uns im ${FESTIVAL.saison}. Welches Wochenende, erfahrt ihr in der Gruppe. Bis dahin könnt ihr weitertippen.`,
+      vor: `${FESTIVAL.datumKurz} auf dem Stückle. Sag uns Bescheid, ob du dabei bist!`,
+      live: 'Was läuft gerade? Im Zeitplan ist der aktuelle Programmpunkt markiert.',
+      nach: 'Danke fürs Aufbauen, Auflegen, Mittanzen und Aufräumen!',
+    };
+    $('#datum-intro').textContent = texte[stand];
+    $('#dabei-zeile').textContent = [
+      datumSteht ? FESTIVAL.datumKurz : FESTIVAL.saison,
+      offen && 'Datum folgt bis Silvester',
+      FESTIVAL.locationShort,
+    ].filter(Boolean).join(' · ');
+  }
+
+  $('#ab-preis').textContent = `${FESTIVAL.abPreis}.`;
+
+  baueBand();
+
+  initCountdown($('.uhr'), zeigeTermin);
+
+  // ---------- Sektionen ----------
+
+  initPolls({ umfragen: $('#umfragen'), tipp: $('#tipp'), modus: $('#abstimmen-modus') });
+  $('#abstimmen-teilen').addEventListener('click', () => {
+    teilen(auszaehlungAlsText(), new URL('#abstimmen', location.href).href);
+  });
+
+  renderSound($('#sound-bpm'), $('#sound-satz'), $('#sound-liste'));
+  renderLineup($('#lineup-liste'), $('#lineup-hinweis'));
+  initDj($('#dj'), $('#lineup-liste'));
+  renderLaufplan($('#tag-reiter'), $('#lauf-liste'));
+  renderPlaylist($('#spotify'));
+  renderTickets($('#tickets-liste'), $('#tickets-hinweis'));
+  renderBar($('#bar-liste'));
+  renderLageplan($('#lageplan-ort'), $('#lageplan-hinweise'));
+  renderMitbringen($('#pack-liste'), $('#pack-stand'));
+  renderKodex($('#kodex-liste'));
+  renderFaq($('#faq-liste'));
+
+  $('#rsvp-hinweis').textContent = RSVP.hinweis;
+  const waehleTicket = initRsvp({
+    form: $('#rsvp-form'),
+    zaehler: $('#rsvp-zaehler'),
+    aufteilung: $('#rsvp-aufteilung'),
+    ticketWahl: $('#rsvp-ticket'),
+    name: $('#rsvp-name'),
+    notiz: $('#rsvp-notiz'),
+    senden: $('#rsvp-senden'),
+    loeschen: $('#rsvp-loeschen'),
+    status: $('#rsvp-status'),
+  });
+  ticketKnoepfeVerbinden(waehleTicket);
+  initPass();
+
+  // Verhindert zwei gleichzeitig laufende Tonquellen beim Wechsel zur Playlist.
+  $('#spotify').addEventListener('click', (e) => {
+    const ton = $('#ton');
+    if (e.target.closest('button, a') && ton.getAttribute('aria-pressed') === 'true') ton.click();
+  }, true);
+  if (HINTERGRUND.soundcloud) {
+    const link = $('#song-link');
+    link.href = HINTERGRUND.soundcloud;
+    link.textContent = `Hintergrund-Song: ${HINTERGRUND.titel} ↗`;
+    link.hidden = false;
+  }
+  initRevealErsatz();
+  if (!reducedMotion) {
+    const funken = $('.funken');
+    for (let i = 0; i < 38; i++) {
+      const licht = document.createElement('i');
+      licht.style.left = `${Math.random() * 100}%`;
+      licht.style.top = `${55 + Math.random() * 45}%`;
+      licht.style.animationDuration = `${5 + Math.random() * 8}s`;
+      licht.style.animationDelay = `${-Math.random() * 13}s`;
+      funken.append(licht);
+    }
+    new IntersectionObserver(([e]) => funken.hidden = !e.isIntersecting).observe($('#top'));
+  }
+
+  // Während des Festivals ist der Laufplan das Wichtigste — direkt hin.
+  const ziel = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  if (ziel && !document.activeElement?.matches('input,button,select,textarea')) {
+    ziel.scrollIntoView({ behavior:'instant' });
+  } else if (phase() === 'live' && !location.hash) {
+    document.getElementById('zeitplan')?.scrollIntoView();
+  }
 }
 
 // ============================================================

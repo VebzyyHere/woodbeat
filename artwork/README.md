@@ -23,3 +23,8 @@ sind eigenständige SVG-Zeichnungen.
 
 og-image.png ist ein Render des Einstiegs ohne Navigation und Bedienelemente
 bei 1200 × 630 Pixeln, als indizierte PNG-Datei für den Gruppenchat.
+
+Die schematische Gartenstrecke in public/garten.svg ist eine handgezeichnete
+Vektorgrafik für die Navigation. Sie enthält keine Koordinaten und bildet
+den tatsächlichen Lageplan nicht ab. Das persönliche PNG für den Festivalpass
+entsteht im Browser aus der bestehenden Lichtung und der Wortmarke.

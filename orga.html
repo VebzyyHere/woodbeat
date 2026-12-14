@@ -21,20 +21,30 @@
       <p>Hier plant ihr die Teams, gleicht Beiträge ab und ladet eure Leute ein.</p>
       <label>E-Mail<input type="email" name="email" autocomplete="username" required></label>
       <label>Passwort<input type="password" name="passwort" autocomplete="current-password" required></label>
-      <button class="knopf knopf--orange">Anmelden</button>
+      <button id="anmelden" class="knopf knopf--orange">Anmelden</button>
+      <button type="button" id="erst">Erster Zugang · Passwort festlegen</button>
       <p class="klein">Nur für freigeschaltete Orga-Konten. Dir fehlt der Zugang? Melde dich bei der Person, die WoodBeat verwaltet.</p>
     </form>
     <p id="meldung" role="status"></p>
+    <p id="sitzungswarnung" role="alert" hidden></p>
     <section id="pult" hidden>
       <div class="leiste">
         <h1 class="disp">Orga<span> 2027</span></h1>
         <button id="laden">Aktualisieren</button>
       </div>
       <p id="bilanz"></p>
+      <label id="bereich-mobil">Bereich<select id="bereich-auswahl"></select></label>
       <nav id="bereiche" aria-label="Orga-Bereiche">
         <button data-seite="gaeste">Gäste</button>
+        <button data-seite="bar">Getränkepreise</button>
         <button data-seite="teams">Teams</button>
+        <button data-seite="dienste">Schichten</button>
         <button data-seite="links">Einladungen</button>
+        <button data-seite="programm">Programm & DJs</button>
+        <button data-seite="festival">Festival</button>
+        <button data-seite="chronik">Rückblick</button>
+        <button data-seite="kasse">Kasse</button>
+        <button data-seite="zugang" hidden>Zugänge</button>
       </nav>
       <div class="werkzeug" id="filter">
         <input type="search" id="suche" placeholder="Name suchen" aria-label="Name suchen">

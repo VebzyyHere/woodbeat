@@ -1,0 +1,41 @@
+#festival-info,#bar-status {color:var(--orange);}
+#bar-status {grid-column:1/-1;}
+#neustand {position:fixed;bottom:15px;right:var(--rand);z-index:11;}
+.bar__zeile,.bar__kategorie,.lauf__text,.slot__profil,.rueckblick__text,.rueckblick__nr,#festival-info,#motto {overflow-wrap:anywhere;min-width:0;}
+.hero[data-licht=tag] .lichtung img {filter:brightness(1.14) saturate(.93);}
+.hero[data-licht=nacht] .lichtung img {filter:hue-rotate(7deg) brightness(.93);}
+.hero.zugabe .lichtung img {filter:saturate(1.15);}
+.slot__profil {max-width:330px;}
+.slot__profil summary {cursor:pointer;text-decoration:underline;text-underline-offset:5px;}
+.slot__profil p {margin-top:12px;}
+#live-jetzt {font-size:clamp(18px,2vw,28px);font-weight:700;background:var(--nacht);color:var(--creme);padding:16px 22px;}
+#jahre,.strecke {position:relative;display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 60px;}
+#jahre button,.strecke button {font:600 17px var(--text);color:var(--creme);border:1px solid currentColor;background:var(--nacht);min-height:44px;padding:8px 18px;border-radius:32px;}
+#jahre button:hover,.strecke button:hover {border-color:var(--orange);}
+#jahre [aria-pressed=true],.strecke [aria-pressed=true] {background:var(--orange);color:var(--nacht);border-color:var(--orange);}
+.rundgang {margin-top:var(--luft);border-top:1px solid var(--linie);padding-top:48px;}
+.rundgang>p {max-width:620px;margin:20px 0;}
+.strecke {background:url('/garten.svg') no-repeat center top/100% auto;display:grid;grid-template-columns:repeat(4,1fr);
+  justify-items:center;gap:0;padding-top:19%;margin-bottom:20px;}
+.strecke::before {content:'';position:absolute;bottom:52px;width:12px;height:12px;border-radius:50%;
+  box-shadow:0 0 18px var(--orange);background:var(--orange);translate:-50% 0;
+  left:calc(12.5% + var(--ort,0) * 25%);transition:left .5s ease-out;}
+#station {display:flex;justify-content:space-between;align-items:center;gap:18px;border-block:1px solid var(--linie);padding:24px 0;}
+#station a {color:var(--orange);flex-shrink:0;}
+.rsvp-plan {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.rsvp-plan label {display:grid;gap:6px;font-weight:600;min-width:0;}
+.rsvp-plan select {font:inherit;font-size:16px;min-width:0;width:100%;border:2px solid var(--nacht);border-radius:12px;color:var(--nacht);
+  color-scheme:light;background:#ffffff59;padding:10px 6px;}
+#pass-download {margin-top:12px;}
+@media (max-width:650px){
+  .strecke button {font-size:15px;padding:6px 11px;}
+  #station {display:block;min-height:180px;}
+  .slot__profil {grid-column:1/-1;}
+  .rsvp-plan {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .rsvp-plan label:last-child {grid-column:1/-1;}
+}
+@media (max-width:400px) {.strecke button {font-size:14px;padding:6px 8px;}}
+
+#rsvp-form[aria-busy=true] {opacity:.72;}
+@media (max-width:760px) {.bar__spalten {grid-template-columns:1fr;}}
+@media (prefers-reduced-motion:reduce) {.strecke::before {transition:none;}}
