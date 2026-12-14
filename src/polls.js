@@ -16,32 +16,23 @@
 
 import { FESTIVAL, TERMIN_TIPP, UMFRAGEN, UMFRAGEN_SHARE } from './data.js';
 import {
-  castVote, eigeneWahl, fetchResults, flushOutbox,
+  ausstehend, castVote, eigeneWahl, fetchResults, flushOutbox,
   liveEnabled, outboxOffen, toPercent,
 } from './live.js';
-import { puls, uebergang } from './register.js';
+import { puls } from './register.js';
 
 const AKTUALISIERUNG = 20_000;
 
 let stand = {};          // { [pollId]: { counts, voters } }
 let geladen = false;     // lag schon einmal eine Auszählung vor?
 let lokal = !liveEnabled();
-let fehler = false;
+let anfrage = 0;
+const laufend = new Map();
 let ticker = 0;
 const sichtbare = new Set();
 
 /** Alle Umfragen, die gerade laufen — der Tipp nur, solange das Datum offen ist. */
 const aktive = () => (FESTIVAL.datumBekannt ? UMFRAGEN : [TERMIN_TIPP, ...UMFRAGEN]);
-
-/** Die eigene Stimme sofort einrechnen, bevor der Server antwortet. */
-function optimistisch(pollId, neueKeys, alteKeys) {
-  const topf = (stand[pollId] ??= { counts: {}, voters: 0 });
-  const warSchonDabei = alteKeys.length > 0;
-  for (const key of alteKeys) topf.counts[key] = Math.max(0, (topf.counts[key] ?? 1) - 1);
-  for (const key of neueKeys) topf.counts[key] = (topf.counts[key] ?? 0) + 1;
-  if (!warSchonDabei && neueKeys.length) topf.voters += 1;
-  if (warSchonDabei && !neueKeys.length) topf.voters = Math.max(0, topf.voters - 1);
-}
 
 const uhrzeit = () =>
   new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -49,7 +40,9 @@ const uhrzeit = () =>
 function fussText(poll, hatGewaehlt) {
   const voters = stand[poll.id]?.voters ?? 0;
   if (!geladen) return 'Auszählung wird geholt';
-  if (fehler) return 'Auszählung nicht erreichbar — deine Stimme ist gespeichert und geht raus, sobald die Zählung wieder erreichbar ist';
+  if (laufend.has(poll.id)) return 'Deine Auswahl wird gespeichert …';
+  if (ausstehend(poll.id)) return 'Auf diesem Gerät vorgemerkt. Wir versuchen es gleich noch einmal.';
+  if (lokal && liveEnabled()) return 'Die gemeinsame Auszählung ist gerade nicht erreichbar.';
   if (!hatGewaehlt) {
     if (!voters) return 'Noch keine Stimme. Du machst den Anfang';
     return `Noch nicht abgestimmt · ${voters} ${voters === 1 ? 'hat' : 'haben'} schon`;
@@ -60,6 +53,9 @@ function fussText(poll, hatGewaehlt) {
 
 function zeichne() {
   const wahl = eigeneWahl();
+  const teilen = document.getElementById('abstimmen-teilen');
+  teilen.disabled = !geladen || lokal || outboxOffen() || laufend.size > 0;
+  teilen.hidden = lokal;
 
   for (const poll of aktive()) {
     const feld = document.querySelector(`[data-poll="${poll.id}"]`);
@@ -71,7 +67,7 @@ function zeichne() {
     const voters = topf?.voters ?? 0;
     // Zahlen erst zeigen, wenn abgestimmt UND eine Auszählung vorliegt.
     // Sonst stünde nach dem Neuladen kurz "0 %" statt "– –".
-    const zeigeZahlen = hatGewaehlt && geladen;
+    const zeigeZahlen = hatGewaehlt && geladen && !lokal && !ausstehend(poll.id);
     feld.toggleAttribute('data-verdeckt', !zeigeZahlen);
 
     for (const option of poll.options) {
@@ -89,7 +85,9 @@ function zeichne() {
       zeile.querySelector('.opt__zahl').textContent = zeigen ? `${prozent} %` : '';
     }
 
-    feld.querySelector('.umfrage__fuss').textContent = fussText(poll, hatGewaehlt);
+    const fuss = feld.querySelector('.umfrage__fuss');
+    const meldung = fussText(poll, hatGewaehlt);
+    if (fuss.textContent !== meldung) fuss.textContent = meldung;
   }
 }
 
@@ -165,32 +163,34 @@ async function stimmeAb(poll, key) {
   puls();
   if (navigator.userActivation?.isActive) navigator.vibrate?.(12);
 
-  optimistisch(poll.id, neue, alte);
-  geladen = true;   // ab jetzt gibt es Zahlen zu zeigen
-  uebergang(zeichne);
-
-  const angekommen = await castVote(poll.id, neue);
-  fehler = liveEnabled() && !angekommen;
-  if (angekommen) await hole();
-  else zeichne();
+  const vorgang = castVote(poll.id, neue);
+  laufend.set(poll.id, vorgang);
+  zeichne();
+  await vorgang;
+  if (laufend.get(poll.id) !== vorgang) return;
+  laufend.delete(poll.id);
+  await hole();
 }
 
 async function hole() {
+  const nr = ++anfrage;
   const frisch = await fetchResults();
-  lokal = Boolean(frisch?._lokal) || !liveEnabled();
-  if (frisch) {
-    delete frisch._lokal;
-    stand = frisch;
-    geladen = true;
-    fehler = liveEnabled() && lokal;
-  }
+  if (nr !== anfrage) return;
+  lokal = Boolean(frisch._lokal) || !liveEnabled();
+  stand = frisch;
+  geladen = true;
   zeichne();
+}
+
+async function aktualisiere() {
+  if (outboxOffen()) await flushOutbox();
+  await hole();
 }
 
 function takt() {
   clearInterval(ticker);
   if (!sichtbare.size || document.hidden || !liveEnabled()) return;
-  ticker = setInterval(hole, AKTUALISIERUNG);
+  ticker = setInterval(aktualisiere, AKTUALISIERUNG);
 }
 
 /**
@@ -204,14 +204,14 @@ export function initPolls({ umfragen, tipp, modus }) {
 
   if (modus) {
     modus.textContent = liveEnabled()
-      ? 'Ein Gerät, eine Stimme pro Frage. Meinung geändert? Einfach die andere Antwort antippen.'
+      ? 'Tipp auf deine Favoriten, dann siehst du den aktuellen Stand. Du kannst deine Auswahl jederzeit auf diesem Gerät ändern.'
       : 'Die gemeinsame Auszählung ist noch nicht angeschlossen — deine Auswahl bleibt vorerst auf diesem Gerät.';
   }
 
   // Einmal sofort holen (auch mit Server — eine kleine Anfrage), damit
   // nie dauerhaft "wird geholt" stehen bleibt. Das 20-s-Nachladen
   // läuft weiterhin nur, solange eine Abstimmung im Bild ist.
-  hole();
+  aktualisiere();
 
   // Mit Server: erst laden, wenn eine Abstimmung wirklich ins Bild kommt.
   const beobachter = new IntersectionObserver((eintraege) => {
@@ -222,25 +222,18 @@ export function initPolls({ umfragen, tipp, modus }) {
         sichtbare.add(e.target);
       } else sichtbare.delete(e.target);
     }
-    if (neuSichtbar) hole();
+    if (neuSichtbar && geladen) aktualisiere();
     takt();
   }, { threshold: 0.05 });
   beobachter.observe(umfragen);
   if (tipp) beobachter.observe(tipp);
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && sichtbare.size) hole();
+    if (!document.hidden && sichtbare.size) aktualisiere();
     takt();
   });
 
-  addEventListener('online', async () => {
-    if (await flushOutbox()) {
-      fehler = false;
-      hole();
-    }
-  });
-
-  if (outboxOffen()) flushOutbox().then((ok) => ok && hole());
+  addEventListener('online', aktualisiere);
 }
 
 /** Text für den Teilen-Button: die Auszählung, nicht die eigene Stimme. */

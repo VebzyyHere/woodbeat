@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T20:34:53Z",
+  "title": "Design System: WoodBeat",
+  "extensions": {
+    "colorMeta": {
+      "nacht": {
+        "role": "neutral",
+        "displayName": "Nacht",
+        "canonical": "#031d1b",
+        "tonalRamp": [
+          "oklch(15% 0.0069 188.0)",
+          "oklch(26% 0.0124 188.0)",
+          "oklch(38% 0.0180 188.0)",
+          "oklch(49% 0.0235 188.0)",
+          "oklch(61% 0.0294 188.0)",
+          "oklch(72% 0.0327 188.0)",
+          "oklch(84% 0.0196 188.0)",
+          "oklch(95% 0.0059 188.0)"
+        ]
+      },
+      "nacht-2": {
+        "role": "neutral",
+        "displayName": "Petrol",
+        "canonical": "#0e3933",
+        "tonalRamp": [
+          "oklch(15% 0.0100 182.1)",
+          "oklch(26% 0.0181 182.1)",
+          "oklch(38% 0.0262 182.1)",
+          "oklch(49% 0.0343 182.1)",
+          "oklch(61% 0.0429 182.1)",
+          "oklch(72% 0.0477 182.1)",
+          "oklch(84% 0.0286 182.1)",
+          "oklch(95% 0.0086 182.1)"
+        ]
+      },
+      "creme": {
+        "role": "neutral",
+        "displayName": "Creme",
+        "canonical": "#fff1d2",
+        "tonalRamp": [
+          "oklch(15% 0.0091 86.6)",
+          "oklch(26% 0.0164 86.6)",
+          "oklch(38% 0.0237 86.6)",
+          "oklch(49% 0.0311 86.6)",
+          "oklch(61% 0.0389 86.6)",
+          "oklch(72% 0.0432 86.6)",
+          "oklch(84% 0.0259 86.6)",
+          "oklch(95% 0.0078 86.6)"
+        ]
+      },
+      "orange": {
+        "role": "primary",
+        "displayName": "Orange",
+        "canonical": "#ff993e",
+        "tonalRamp": [
+          "oklch(15% 0.0333 58.3)",
+          "oklch(26% 0.0602 58.3)",
+          "oklch(38% 0.0872 58.3)",
+          "oklch(49% 0.1141 58.3)",
+          "oklch(61% 0.1427 58.3)",
+          "oklch(72% 0.1585 58.3)",
+          "oklch(84% 0.0951 58.3)",
+          "oklch(95% 0.0285 58.3)"
+        ]
+      },
+      "moos": {
+        "role": "secondary",
+        "displayName": "Moos",
+        "canonical": "#345d52",
+        "tonalRamp": [
+          "oklch(15% 0.0105 174.8)",
+          "oklch(26% 0.0190 174.8)",
+          "oklch(38% 0.0275 174.8)",
+          "oklch(49% 0.0360 174.8)",
+          "oklch(61% 0.0450 174.8)",
+          "oklch(72% 0.0500 174.8)",
+          "oklch(84% 0.0300 174.8)",
+          "oklch(95% 0.0090 174.8)"
+        ]
+      },
+      "linie": {
+        "role": "neutral",
+        "displayName": "Linie auf Nacht",
+        "canonical": "#fff1d244",
+        "tonalRamp": [
+          "oklch(15% 0.0091 86.6 / 26.667%)",
+          "oklch(26% 0.0164 86.6 / 26.667%)",
+          "oklch(38% 0.0237 86.6 / 26.667%)",
+          "oklch(49% 0.0311 86.6 / 26.667%)",
+          "oklch(61% 0.0389 86.6 / 26.667%)",
+          "oklch(72% 0.0432 86.6 / 26.667%)",
+          "oklch(84% 0.0259 86.6 / 26.667%)",
+          "oklch(95% 0.0078 86.6 / 26.667%)"
+        ]
+      },
+      "linie-hell": {
+        "role": "neutral",
+        "displayName": "Linie auf Creme",
+        "canonical": "#031d1b44",
+        "tonalRamp": [
+          "oklch(15% 0.0069 188.0 / 26.667%)",
+          "oklch(26% 0.0124 188.0 / 26.667%)",
+          "oklch(38% 0.0180 188.0 / 26.667%)",
+          "oklch(49% 0.0235 188.0 / 26.667%)",
+          "oklch(61% 0.0294 188.0 / 26.667%)",
+          "oklch(72% 0.0327 188.0 / 26.667%)",
+          "oklch(84% 0.0196 188.0 / 26.667%)",
+          "oklch(95% 0.0059 188.0 / 26.667%)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "titel": {
+        "displayName": "Titel",
+        "purpose": "Abschnitte und Programm"
+      },
+      "text": {
+        "displayName": "Text",
+        "purpose": "Fließtext und Hinweise"
+      },
+      "mono": {
+        "displayName": "Beschriftung",
+        "purpose": "Uhrzeiten und Feldnamen"
+      },
+      "pinsel": {
+        "displayName": "Pinsel",
+        "purpose": "Kurze persönliche Zeilen"
+      },
+      "knopf": {
+        "displayName": "Knopf",
+        "purpose": "Handlungsaufforderungen"
+      }
+    },
+    "shadows": [
+      {
+        "name": "Wortmarke",
+        "value": "0 5px 0 #03181544",
+        "purpose": "Druckkante über dem Himmel"
+      },
+      {
+        "name": "Aufkleber",
+        "value": "0 5px 6px #07151277",
+        "purpose": "Trennung vom Farn"
+      },
+      {
+        "name": "Spruch",
+        "value": "0 2px 3px #001c1a, 0 3px 14px #001c1ac9",
+        "purpose": "Kontrast über dem Abendlicht"
+      }
+    ],
+    "motion": [
+      {
+        "name": "Knopf",
+        "value": "0.2s cubic-bezier(.2,.8,.2,1)",
+        "purpose": "Leichtes Kippen beim Überfahren"
+      },
+      {
+        "name": "Wortmarke",
+        "value": "0.9s cubic-bezier(.15,.83,.3,1)",
+        "purpose": "Einblenden beim Einstieg"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "Schmale Seitenränder bis",
+        "value": "600px"
+      },
+      {
+        "name": "Mehrspaltig ab",
+        "value": "800px"
+      },
+      {
+        "name": "Kompaktes Menü bis",
+        "value": "999px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Oranger Knopf",
+      "kind": "button",
+      "refersTo": "knopf-orange",
+      "description": "Öffnet die Zusage.",
+      "html": "<div class=\"ds-raum\"><button class=\"ds-knopf\" type=\"button\">Ich bin dabei<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" aria-hidden=\"true\"><path d=\"M5 19 19 5M5 5h14v14\"/></svg></button></div>",
+      "css": ".ds-raum{padding:18px;background:var(--nacht, #031d1b);font:400 18px/1.5 var(--text,system-ui,sans-serif)}.ds-raum :focus-visible{outline:3px solid var(--orange,#ff993e);outline-offset:3px}.ds-knopf{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:48px;border:2px solid transparent;border-radius:999px;padding:0 24px;font:700 17px/1.5 var(--text,system-ui,sans-serif);cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}.ds-knopf:hover{transform:scale(1.04) rotate(-1deg)}.ds-knopf:active{transform:scale(.97)}.ds-knopf:disabled{opacity:.6;cursor:progress}.ds-knopf{background:var(--orange,#ff993e);color:var(--nacht,#031d1b)}.ds-knopf:hover{background:var(--creme,#fff1d2)}@media(prefers-reduced-motion:reduce){.ds-raum :is(button,input,a,article){transition:none}}"
+    },
+    {
+      "name": "Dunkler Knopf",
+      "kind": "button",
+      "refersTo": "knopf-dunkel",
+      "description": "Wählt das Wochenendticket.",
+      "html": "<div class=\"ds-raum\"><button class=\"ds-knopf\" type=\"button\">Ticket wählen</button></div>",
+      "css": ".ds-raum{padding:18px;background:var(--orange, #ff993e);font:400 18px/1.5 var(--text,system-ui,sans-serif)}.ds-raum :focus-visible{outline:3px solid var(--nacht,#031d1b);outline-offset:3px}.ds-knopf{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:48px;border:2px solid transparent;border-radius:999px;padding:0 24px;font:700 17px/1.5 var(--text,system-ui,sans-serif);cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}.ds-knopf:hover{transform:scale(1.04) rotate(-1deg)}.ds-knopf:active{transform:scale(.97)}.ds-knopf:disabled{opacity:.6;cursor:progress}.ds-knopf{background:var(--nacht,#031d1b);color:var(--orange,#ff993e)}.ds-knopf:hover{background:var(--nacht-2,#0e3933)}@media(prefers-reduced-motion:reduce){.ds-raum :is(button,input,a,article){transition:none}}"
+    },
+    {
+      "name": "Knopf mit Rand",
+      "kind": "button",
+      "refersTo": "knopf-rand",
+      "description": "Öffnet die Playlist.",
+      "html": "<div class=\"ds-raum\"><button class=\"ds-knopf\" type=\"button\">In Spotify öffnen</button></div>",
+      "css": ".ds-raum{padding:18px;background:var(--nacht, #031d1b);font:400 18px/1.5 var(--text,system-ui,sans-serif)}.ds-raum :focus-visible{outline:3px solid var(--orange,#ff993e);outline-offset:3px}.ds-knopf{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:48px;border:2px solid transparent;border-radius:999px;padding:0 24px;font:700 17px/1.5 var(--text,system-ui,sans-serif);cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}.ds-knopf:hover{transform:scale(1.04) rotate(-1deg)}.ds-knopf:active{transform:scale(.97)}.ds-knopf:disabled{opacity:.6;cursor:progress}.ds-knopf{background:transparent;color:var(--creme,#fff1d2);border-color:currentColor}.ds-knopf:hover{background:var(--creme,#fff1d2);color:var(--nacht,#031d1b)}@media(prefers-reduced-motion:reduce){.ds-raum :is(button,input,a,article){transition:none}}"
+    },
+    {
+      "name": "Knopf mit dunklem Rand",
+      "kind": "button",
+      "refersTo": "knopf-rand-dunkel",
+      "description": "Entfernt eine Zusage.",
+      "html": "<div class=\"ds-raum\"><button class=\"ds-knopf\" type=\"button\">Eintrag löschen</button></div>",
+      "css": ".ds-raum{padding:18px;background:var(--orange, #ff993e);font:400 18px/1.5 var(--text,system-ui,sans-serif)}.ds-raum :focus-visible{outline:3px solid var(--nacht,#031d1b);outline-offset:3px}.ds-knopf{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:48px;border:2px solid transparent;border-radius:999px;padding:0 24px;font:700 17px/1.5 var(--text,system-ui,sans-serif);cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}.ds-knopf:hover{transform:scale(1.04) rotate(-1deg)}.ds-knopf:active{transform:scale(.97)}.ds-knopf:disabled{opacity:.6;cursor:progress}.ds-knopf{background:transparent;color:var(--nacht,#031d1b);border-color:currentColor}@media(prefers-reduced-motion:reduce){.ds-raum :is(button,input,a,article){transition:none}}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "navigation-fest",
+      "description": "Zeigt den aktuellen Abschnitt in Orange.",
+      "html": "<div class=\"ds-raum\"><nav class=\"ds-nav\"><a href=\"#datum\">Festival</a><a href=\"#sound\" aria-current=\"location\">Sound</a><a href=\"#programm\">Programm</a></nav></div>",
+      "css": ".ds-raum{padding:18px;background:var(--nacht, #031d1b);font:400 18px/1.5 var(--text,system-ui,sans-serif)}.ds-raum :focus-visible{outline:3px solid var(--orange,#ff993e);outline-offset:3px}.ds-nav{min-height:72px;display:flex;align-items:center;flex-wrap:wrap;gap:24px}.ds-nav a{text-decoration:none;color:var(--creme,#fff1d2);font-size:17px;font-weight:600;padding:10px 0;transition:color .25s}.ds-nav a:is([aria-current],:hover,:active){color:var(--orange,#ff993e)}@media(prefers-reduced-motion:reduce){.ds-raum :is(button,input,a,article){transition:none}}"
+    },
+    {
+      "name": "Programmtag",
+      "kind": "chip",
+      "refersTo": "reiter-aktiv",
+      "description": "Der ausgewählte Tag kippt leicht nach links.",
+      "html": "<div class=\"ds-raum\"><button class=\"ds-tag\" type=\"button\" aria-pressed=\"true\">Freitag</button> <button class=\"ds-tag\" type=\"button\" aria-pressed=\"false\">Samstag</button></div>",
+      "css": ".ds-raum{padding:18px;background:var(--creme, #fff1d2);font:400 18px/1.5 var(--text,system-ui,sans-serif)}.ds-raum :focus-visible{outline:3px solid var(--nacht,#031d1b);outline-offset:3px}.ds-tag{font:700 16px/1.5 var(--text,system-ui,sans-serif);cursor:pointer;min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--nacht,#031d1b);background:transparent;color:var(--nacht,#031d1b);transition:transform .15s}.ds-tag:hover{transform:translateY(-2px) rotate(-1.5deg)}.ds-tag[aria-pressed=true],.ds-tag:active{background:var(--nacht,#031d1b);color:var(--orange,#ff993e);transform:rotate(-2deg)}@media(prefers-reduced-motion:reduce){.ds-raum :is(button,input,a,article){transition:none}}"
+    },
+    {
+      "name": "Namensfeld",
+      "kind": "input",
+      "refersTo": "eingabe",
+      "description": "Erfasst den Vornamen für die Zusage.",
+      "html": "<div class=\"ds-raum\"><label class=\"ds-label\">Dein Name<input type=\"text\" placeholder=\"Vorname reicht\" maxlength=\"40\"></label></div>",
+      "css": ".ds-raum{padding:18px;background:var(--orange, #ff993e);font:400 18px/1.5 var(--text,system-ui,sans-serif)}.ds-raum :focus-visible{outline:3px solid var(--nacht,#031d1b);outline-offset:3px}.ds-label{display:grid;gap:8px;color:var(--nacht,#031d1b);font:11px/1.6 var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase}.ds-label input{min-width:0;box-sizing:border-box;min-height:56px;padding:12px 18px;font:18px/1.5 var(--text,system-ui,sans-serif);border:2px solid var(--nacht,#031d1b);border-radius:16px;background:#ffffff59;color:var(--nacht,#031d1b)}.ds-label input:hover{cursor:text}.ds-label input:is(:focus-visible,:active){background:#ffffff99;outline-offset:2px}.ds-label input[aria-invalid=true]{border-style:dashed}@media(prefers-reduced-motion:reduce){.ds-raum :is(button,input,a,article){transition:none}}"
+    },
+    {
+      "name": "Wochenendticket",
+      "kind": "card",
+      "refersTo": "ticket-haupt",
+      "description": "Ein gestrichelter Abriss kennzeichnet das Ticket.",
+      "html": "<div class=\"ds-raum\"><article class=\"ds-ticket\"><span>Wochenendticket</span><strong>25 €</strong><button class=\"ds-knopf\" type=\"button\">Ticket wählen</button><footer>WOODBEAT</footer></article></div>",
+      "css": ".ds-raum{padding:18px;background:var(--nacht, #031d1b);font:400 18px/1.5 var(--text,system-ui,sans-serif)}.ds-raum :focus-visible{outline:3px solid var(--orange,#ff993e);outline-offset:3px}.ds-knopf{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:48px;border:2px solid transparent;border-radius:999px;padding:0 24px;font:700 17px/1.5 var(--text,system-ui,sans-serif);cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}.ds-knopf:hover{transform:scale(1.04) rotate(-1deg)}.ds-knopf:active{transform:scale(.97)}.ds-knopf:disabled{opacity:.6;cursor:progress}.ds-knopf{background:var(--nacht,#031d1b);color:var(--orange,#ff993e)}.ds-knopf:hover{background:var(--nacht-2,#0e3933)}.ds-ticket{display:grid;justify-items:start;gap:20px;max-width:380px;color:var(--nacht,#031d1b);background:var(--orange,#ff993e);border:2px solid var(--orange,#ff993e);border-radius:28px;overflow:hidden;padding:24px 24px 0;transition:transform .35s cubic-bezier(.2,.8,.2,1)}.ds-ticket:hover{transform:translateY(-6px) rotate(-1.2deg)}.ds-ticket strong{font:400 80px/1.06 var(--disp,sans-serif)}.ds-ticket footer{justify-self:stretch;text-align:center;border-top:2px dashed;margin:0 -24px;padding:16px;font:400 32px/1.06 var(--disp,sans-serif)}.ds-ticket .ds-knopf:focus-visible{outline-color:var(--nacht,#031d1b)}@media(prefers-reduced-motion:reduce){.ds-raum :is(button,input,a,article){transition:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Die Lichtung als Konzertplakat",
+    "overview": "Die gebogene Wortmarke greift das alte Festivalbanner auf. Durch ihre Druckstruktur schimmert der Nachthimmel. Tannen rahmen die Bühne, die Lichterketten lenken den Blick zum DJ.\n\nBeim Scrollen rückt die Bühne näher. Darunter wechseln sich dunkle und papierhelle Flächen ab. Die große Schrift bleibt, während feine Linien das Programm gliedern.",
+    "keyCharacteristics": [
+      "Körnige Illustrationen mit warmem Bühnenlicht",
+      "Enge Versalien und kurze Pinselstriche",
+      "Runde Knöpfe und Tickets mit Abrisskante"
+    ],
+    "rules": [],
+    "dos": [
+      "Tastaturfokus mit einem 3 px breiten Ring hervorheben, auf dunklem Grund in Orange, auf Creme und Orange in Nacht."
+    ],
+    "donts": [
+      "Den gebogenen WoodBeat-Schriftzug nicht durch gesetzte Versalien ersetzen."
+    ]
+  }
+}

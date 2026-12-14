@@ -26,14 +26,15 @@ export const FESTIVAL = {
   // `datumBekannt: true` setzen. Dann zählt der Countdown bis zum
   // Festival, der Kopf zeigt das Datum, das Tippspiel verschwindet.
   datumBekannt: false,
-  enthuellungISO: '2026-12-31T23:59',
+  enthuellungISO: '2026-12-31T23:59+01:00',
   startISO: '2027-07-23T15:00',
   endISO: '2027-07-25T15:00',
   datumKurz: '23.–25. Juli 2027',
 
   abPreis: '10 €',
-  locationShort: 'Ort folgt',
-  // Der Originaltext aus dem Banner-Artwork. Läuft im Motto-Band.
+  locationShort: 'Auf dem Stückle',
+  // Jahresmotto ergänzen, sobald es feststeht. Bis dahin läuft der Bannertext.
+  jahresmotto: '',
   motto: 'Rave Culture · Love · Freedom · Friendship',
 };
 
@@ -55,12 +56,13 @@ export const SPOTIFY = {
 
 export const SOUND = {
   bpm: '150+',
-  satz: 'Wir sind eher bei 150 BPM aufwärts unterwegs. Das hier läuft in der Regel:',
+  satz: 'Nachmittags noch Tech House im Gras, nachts am liebsten schnell und hart. Unsere Sets mischen wir selbst.',
   genres: [
-    { name: 'Hard Groove' },
+    { name: 'Hardcore' },
     { name: 'Hardtechno' },
     { name: 'Hardstyle' },
     { name: 'Uptempo / Frenchcore' },
+    { name: 'Hard Groove' },
     { name: 'Tech House' },
     { name: 'Drum & Bass' },
     { name: 'Psytrance', selten: true },
@@ -81,6 +83,7 @@ export const UMFRAGEN = [
     // Keys = Speicherschlüssel. 'dnb' und 'goa' stammen aus der alten
     // Liste und bleiben, damit frühere Stimmen gültig sind.
     options: [
+      { key: 'hardcore', label: 'Hardcore' },
       { key: 'hardgroove', label: 'Hard Groove' },
       { key: 'hardtechno', label: 'Hardtechno' },
       { key: 'hardstyle', label: 'Hardstyle' },
@@ -133,10 +136,11 @@ function wochenenden(vonISO, bisISO) {
     so.setDate(so.getDate() + 2);
     const zwei = (n) => String(n).padStart(2, '0');
     const key = `${fr.getFullYear()}-${zwei(fr.getMonth() + 1)}-${zwei(fr.getDate())}`;
-    const label = so.getMonth() === fr.getMonth()
+    const gleich = so.getMonth() === fr.getMonth();
+    const label = gleich
       ? `${fr.getDate()}.–${so.getDate()}.`
-      : `${fr.getDate()}.–${so.getDate()}. ${MONATE[so.getMonth()]}`;
-    liste.push({ key, label, monat: MONATE[fr.getMonth()] });
+      : `${fr.getDate()}.${fr.getMonth() + 1}.–${so.getDate()}.${so.getMonth() + 1}.`;
+    liste.push({ key, label, monat: gleich ? MONATE[fr.getMonth()] : '' });
   }
   return liste;
 }
@@ -151,8 +155,8 @@ export const TERMIN_TIPP = {
 export const UMFRAGEN_SHARE ='So steht die Abstimmung für WoodBeat 2027 🌲';
 
 // ============================================================
-// LINE-UP — wer spielt. Leere Slots bleiben leer: die Seite
-// stempelt "wird gedruckt" statt ein trauriges "TBD" zu zeigen.
+// LINE-UP — Ein leeres Namensfeld gibt den Slot für Anfragen frei.
+// Der Tag ist immer der Kalendertag, auch nach Mitternacht.
 // ============================================================
 
 export const LINEUP = [
@@ -160,11 +164,11 @@ export const LINEUP = [
   { name: '', rolle: 'Nacht', tag: 'Freitag', zeit: '23:00', genre: '' },
   { name: '', rolle: 'Day-Rave', tag: 'Samstag', zeit: '16:00', genre: '' },
   { name: '', rolle: 'Main', tag: 'Samstag', zeit: '21:00', genre: '' },
-  { name: '', rolle: 'Afterhour', tag: 'Samstag', zeit: '01:00', genre: '' },
+  { name: '', rolle: 'Afterhour', tag: 'Sonntag', zeit: '01:00', genre: '' },
 ];
 
 export const LINEUP_HINWEIS =
-  'Wer auflegen will: meld dich in der Gruppe. B2B-Slots sind ausdrücklich erwünscht.';
+  'Lust aufzulegen? Such dir einen freien Slot aus und schick deinen Sound in die Gruppe. Gerne auch zu zweit als B2B.';
 
 // ============================================================
 // LAUFPLAN
@@ -187,10 +191,10 @@ export const TIMETABLE = [
     slots: [
       { time: '10:00', title: 'Frühstück', note: 'Kaffee läuft ab 9:30' },
       { time: '14:00', title: 'Spiele & Turnier', note: 'Flunkyball, Wikingerschach' },
-      { time: '16:00', title: 'Day-Rave im Wald', note: 'B2B-Sets, wer will legt auf' },
+      { time: '16:00', title: 'Day-Rave auf dem Stückle', note: 'B2B-Sets, wer will legt auf' },
       { time: '19:00', title: 'Abendessen', note: '' },
       { time: '21:00', title: 'Main Acts', note: '' },
-      { time: '01:00', title: 'Afterhour', note: 'leise Runde am Feuer' },
+      { time: '01:00', title: 'Afterhour', note: 'Sonntagfrüh · leise Runde am Feuer' },
     ],
   },
   {
@@ -242,7 +246,7 @@ export const TICKETS = [
 ];
 
 export const TICKETS_HINWEIS =
-  'Beitrag bitte vorab überweisen — Details kommen in der Gruppe. Wer knapp bei Kasse ist: melden, wir finden eine Lösung.';
+  'Beitrag bitte vorab überweisen — Details kommen in der Gruppe. Wenn du knapp bei Kasse bist, melde dich. Wir finden eine Lösung.';
 
 export const BAR = [
   {
@@ -282,12 +286,12 @@ export const RSVP = {
 
 // ============================================================
 // RÜCKBLICK — Bilder kommen nach public/rueckblick/.
-// Leer lassen ist erlaubt: die Sektion stempelt dann selbst.
+// Ohne Fotos lädt die Seite zum Teilen in der Gruppe ein.
 // ============================================================
 
 export const RUECKBLICK = {
   jahr: 2026,
-  text: 'Drei Tage, zwei Nächte, ein Wald. Danke an alle, die mit aufgebaut, gekocht, aufgelegt und am Sonntag noch Müll gesammelt haben.',
+  text: 'Danke an alle, die mit aufgebaut, gekocht, aufgelegt und am Sonntag noch Müll gesammelt haben.',
   bilder: [],
 };
 
@@ -296,8 +300,8 @@ export const RUECKBLICK = {
 // ============================================================
 
 export const ANFAHRT = {
-  name: 'TBD — Location folgt',
-  address: 'Adresse wird noch bekannt gegeben',
+  name: 'Unser Stückle',
+  address: 'Den genauen Standort teilen wir in unserer Gruppe.',
   mapsUrl: '',
   hints: [
     { titel: 'Auto', text: 'Parken direkt am Gelände. Bildet Fahrgemeinschaften.' },
@@ -352,7 +356,7 @@ export const FAQ = [
   },
   {
     q: 'Gibt es Strom und Duschen?',
-    a: 'Strom fürs Nötigste ja. Duschen: sobald der Ort fix ist, steht es hier.',
+    a: 'Strom fürs Nötigste ja. Ob wir eine Dusche aufstellen können, klären wir noch.',
   },
   {
     q: 'Was passiert bei Regen?',

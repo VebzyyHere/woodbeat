@@ -1,13 +1,4 @@
-// ============================================================
-// Der Schlag.
-//
-// `--kick` (0…1) auf <html> ist der Herzschlag der Seite: die
-// Jahresringe im Kopf und die Pille "Sommer 2027" wachsen mit ihm.
-// Ohne Ton pulsiert er per CSS im 150-BPM-Takt; läuft der Ton,
-// gibt der Audio-Takt den Schlag vor. Eine Stimmabgabe oder Zusage
-// löst einen Extra-Schlag aus — lokale Handlung, seitenweite Folge.
-// ============================================================
-
+// Die Wellen neben dem Datum reagieren auf den Beat und auf Stimmen.
 export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let timer = 0;
@@ -23,15 +14,6 @@ export function puls(px = 9, ms = 140) {
   wurzel.style.setProperty('--kick', String(Math.min(1, px / 9)));
   clearTimeout(timer);
   timer = setTimeout(() => wurzel.style.setProperty('--kick', '0'), ms);
-}
-
-/**
- * Den CSS-Puls abschalten, solange der Ton läuft — dann gibt der
- * Audio-Takt den Schlag vor, nicht die CSS-Uhr.
- */
-export function cssPulsAktiv(an) {
-  document.documentElement.classList.toggle('ton-an', !an);
-  if (!an) document.documentElement.style.setProperty('--kick', '0');
 }
 
 /**

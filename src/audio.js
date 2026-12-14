@@ -13,7 +13,7 @@
 // WhatsApp-Gruppe öffnet, soll nie überrascht Musik hören.
 // ============================================================
 
-import { cssPulsAktiv, puls, reducedMotion } from './register.js';
+import { puls, reducedMotion } from './register.js';
 
 const BPM = 150;
 const BEAT = 60 / BPM;
@@ -141,7 +141,6 @@ async function an() {
 
   clearInterval(planer);
   planer = setInterval(plane, TAKT);
-  cssPulsAktiv(false);
 }
 
 function aus() {
@@ -152,7 +151,6 @@ function aus() {
     master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
     master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.4);
   }
-  cssPulsAktiv(true);
 }
 
 // ============================================================
@@ -200,8 +198,9 @@ function ladeWidget(url) {
 }
 
 /** Song starten; true, sobald SoundCloud wirklich spielt. */
-async function songAn(url) {
+async function songAn(url, aktuell) {
   widget ??= await ladeWidget(url);
+  if (!aktuell()) return false;
   widget.setVolume(70);
   return new Promise((ergebnis) => {
     const warte = setTimeout(() => ergebnis(false), 4000);
@@ -212,16 +211,19 @@ async function songAn(url) {
 
 export function initAudio(knopf, label, songUrl) {
   if (!knopf) return;
-  let modus = null; // 'song' | 'synth' | null
+  let modus = null; // 'laden' | 'song' | 'synth' | null
+  let versuch = 0;
 
   const zeige = (an) => {
     knopf.setAttribute('aria-pressed', String(an));
-    if (label) label.textContent = an ? 'Ton aus' : 'Ton';
+    if (label) label.textContent = an ? 'Sound an' : 'Sound aus';
   };
 
   knopf.addEventListener('click', async () => {
-    if (modus === 'song') {
-      widget.pause();
+    const id = ++versuch;
+    const aktuell = () => id === versuch;
+    if (modus === 'song' || modus === 'laden') {
+      widget?.pause();
       songLaeuft = false;
       modus = null;
       zeige(false);
@@ -234,10 +236,13 @@ export function initAudio(knopf, label, songUrl) {
       return;
     }
 
+    modus = 'laden';
     zeige(true);
     if (songUrl) {
       try {
-        if (await songAn(songUrl)) {
+        const spielt = await songAn(songUrl, aktuell);
+        if (!aktuell()) return;
+        if (spielt) {
           songLaeuft = true;
           modus = 'song';
           return;
@@ -247,8 +252,13 @@ export function initAudio(knopf, label, songUrl) {
         /* weiter mit dem Synth-Loop */
       }
     }
+    if (!aktuell()) return;
     try {
       await an();
+      if (!aktuell()) {
+        if (!modus) aus();
+        return;
+      }
       modus = 'synth';
     } catch {
       // Kein Audio möglich — der Knopf verschwindet lieber, als kaputt dazustehen.

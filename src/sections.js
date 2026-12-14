@@ -4,13 +4,11 @@
 // Je eine reine render*(…)-Funktion, kein gemeinsamer Zustand.
 // Inhalte kommen ausschließlich aus data.js.
 //
-// Grundsatz überall: leere Daten erzeugen einen ENTWORFENEN
-// Leerzustand ("Slot frei", gestrichelter Rahmen), nie ein
-// trauriges "TBD" und nie einen toten Knopf.
+// Für freie Slots und fehlende Fotos gibt es eine Einladung zum Mitmachen.
 // ============================================================
 
 import {
-  ANFAHRT, BAR, CREW, FAQ, KODEX, LINEUP, LINEUP_HINWEIS,
+  ANFAHRT, BAR, CREW, FAQ, FESTIVAL, KODEX, LINEUP, LINEUP_HINWEIS,
   RUECKBLICK, SOUND, SPOTIFY, TICKETS, TICKETS_HINWEIS, TIMETABLE, WUENSCHE,
 } from './data.js';
 import { phase } from './countdown.js';
@@ -31,9 +29,8 @@ const leer = (text) => el('p', 'leer mono', text);
 export function renderSound(bpm, satz, liste) {
   bpm.textContent = SOUND.bpm;
   satz.textContent = SOUND.satz;
-  SOUND.genres.forEach((genre, i) => {
+  SOUND.genres.forEach((genre) => {
     const zeile = el('li', 'genre auf' + (genre.selten ? ' genre--selten' : ''));
-    zeile.append(el('span', 'genre__nr mono', String(i + 1).padStart(2, '0')));
     zeile.append(el('span', 'genre__name disp', genre.name));
     if (genre.selten) zeile.append(el('span', 'genre__marke mono', 'ab und zu'));
     liste.append(zeile);
@@ -45,21 +42,25 @@ export function renderSound(bpm, satz, liste) {
 export function renderLineup(liste, hinweis) {
   // Die Slots stehen immer — auch ohne Namen. "Freitag 20:00 Opening"
   // sagt mehr als ein Sammelstempel, und die Lücke macht neugierig.
-  for (const act of LINEUP) {
+  for (const [i, act] of LINEUP.entries()) {
     const zeile = el('li', 'slot auf');
     zeile.append(el('span', 'slot__tag mono', act.tag));
     zeile.append(el('span', 'slot__zeit mono', `${act.zeit} Uhr`));
     const name = act.name.trim();
     const kopf = el('span', 'slot__name disp', name || act.rolle);
     zeile.append(kopf);
-    zeile.append(
-      name
-        ? el('span', 'slot__info mono', [act.rolle, act.genre].filter(Boolean).join(' · '))
-        : el('span', 'slot__frei mono', 'Slot frei'),
-    );
+    if (name) {
+      zeile.append(el('span', 'slot__info mono', [act.rolle, act.genre].filter(Boolean).join(' · ')));
+    } else {
+      const anfrage = el('button', 'slot__frei', 'Slot anfragen');
+      anfrage.type = 'button';
+      anfrage.dataset.slot = i;
+      anfrage.setAttribute('aria-label', `Slot anfragen – ${act.rolle}, ${act.tag} ${act.zeit} Uhr`);
+      zeile.append(anfrage);
+    }
     liste.append(zeile);
   }
-  hinweis.textContent = LINEUP_HINWEIS;
+  hinweis.textContent = LINEUP.some(act => !act.name.trim()) ? LINEUP_HINWEIS : 'Das Line-up steht.';
 }
 
 // ---------- LAUFPLAN ----------
@@ -69,27 +70,43 @@ export function renderLineup(liste, hinweis) {
  * Mitternacht (z. B. 01:00 Afterhour) werden bewusst dem Vorabend
  * zugeschlagen, so wie es auf einem Festival auch gelesen wird.
  */
-function laufenderSlot(tagIndex) {
-  if (phase() !== 'live') return -1;
+function festivalTag() {
   const jetzt = new Date();
-  const minuten = jetzt.getHours() * 60 + jetzt.getMinutes();
-  let treffer = -1;
-  TIMETABLE[tagIndex].slots.forEach((slot, i) => {
-    const [h, m] = slot.time.split(':').map(Number);
-    if (h * 60 + m <= minuten) treffer = i;
+  const start = new Date(FESTIVAL.startISO);
+  // Die Afterhour gehört zum Programm des Vorabends.
+  if (jetzt.getHours() < 6) jetzt.setDate(jetzt.getDate() - 1);
+  return (jetzt.getDay() - start.getDay() + 7) % 7;
+}
+
+function laufenderSlot(tagIndex) {
+  if (phase() !== 'live' || tagIndex !== festivalTag()) return -1;
+  const jetzt = new Date();
+  const minuten = (h, m) => (h < 6 ? h + 24 : h) * 60 + m;
+  const aktuell = minuten(jetzt.getHours(), jetzt.getMinutes());
+  return TIMETABLE[tagIndex].slots.findLastIndex(({ time }) => {
+    const [h, m] = time.split(':').map(Number);
+    return minuten(h, m) <= aktuell;
   });
-  return treffer;
 }
 
 export function renderLaufplan(reiterWurzel, listeWurzel) {
-  let aktiv = 0;
+  let aktiv = phase() === 'live' ? festivalTag() : 0;
 
   // Die Reiter werden EINMAL gebaut. Würden sie bei jedem Klick neu
   // entstehen, verlöre die Tastatur mitten in der Bedienung den Fokus.
   const knoepfe = TIMETABLE.map((tag, i) => {
     const knopf = el('button', 'reiter__knopf', tag.day);
     knopf.type = 'button';
+    knopf.id = `tag-${i}`;
     knopf.setAttribute('role', 'tab');
+    knopf.addEventListener('keydown', (event) => {
+      const n = knoepfe.length;
+      const ziel = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[event.key];
+      if (ziel == null) return;
+      event.preventDefault();
+      knoepfe[ziel].focus();
+      knoepfe[ziel].click();
+    });
     knopf.setAttribute('aria-controls', 'lauf-liste');
     knopf.addEventListener('click', () => {
       if (aktiv === i) return;
@@ -101,7 +118,11 @@ export function renderLaufplan(reiterWurzel, listeWurzel) {
   });
 
   function markiere() {
-    knoepfe.forEach((knopf, i) => knopf.setAttribute('aria-selected', String(i === aktiv)));
+    knoepfe.forEach((knopf, i) => {
+      knopf.setAttribute('aria-selected', String(i === aktiv));
+      knopf.tabIndex = i === aktiv ? 0 : -1;
+    });
+    listeWurzel.setAttribute('aria-labelledby', knoepfe[aktiv].id);
   }
 
   function zeichne() {
@@ -122,6 +143,18 @@ export function renderLaufplan(reiterWurzel, listeWurzel) {
 
   markiere();
   zeichne();
+
+  // Bei geöffneter Seite wandert der Jetzt-Marker zum nächsten Slot.
+  function aktualisieren() {
+    if (document.hidden) return;
+    const jetzt = laufenderSlot(aktiv);
+    const bisher = Array.from(listeWurzel.children).findIndex(k => k.hasAttribute('data-jetzt'));
+    if (jetzt !== bisher) zeichne();
+  }
+  if (FESTIVAL.datumBekannt) {
+    setInterval(aktualisieren, 30_000);
+    document.addEventListener('visibilitychange', aktualisieren);
+  }
 }
 
 // ---------- TICKETS & BAR ----------
@@ -143,14 +176,15 @@ export function renderTickets(wurzel, hinweis) {
     for (const punkt of ticket.includes) liste.append(el('li', null, punkt));
     inhalt.append(liste);
 
-    const knopf = el('a', 'knopf ' + (ticket.featured ? 'knopf--dunkel' : 'knopf--rand'), 'Ticket sichern');
+    const knopf = el('a', 'knopf ' + (ticket.featured ? 'knopf--dunkel' : 'knopf--rand'), 'Ticket wählen');
+    knopf.setAttribute('aria-label', `${ticket.name} wählen, ${ticket.preis}`);
     knopf.href = '#dabei';
     knopf.dataset.ticket = ticket.key;
     inhalt.append(knopf);
 
     const abriss = el('div', 'ticket__abriss');
     abriss.setAttribute('aria-hidden', 'true');
-    abriss.append(el('span', 'ticket__code disp', `WB·27·${ticket.key === 'weekend' ? 'FR–SO' : 'TAG'}`));
+    abriss.append(el('span', 'ticket__code disp', `WB·${String(FESTIVAL.jahr).slice(-2)}·${ticket.key === 'weekend' ? 'FR–SO' : 'TAG'}`));
 
     karte.append(inhalt, abriss);
     wurzel.append(karte);
@@ -176,13 +210,12 @@ export function renderBar(wurzel) {
 // ---------- RÜCKBLICK ----------
 
 export function renderRueckblick(titel, geist, text, bilder) {
-  titel.textContent = `05 — Rückblick ${RUECKBLICK.jahr}`;
-  geist.textContent = `${RUECKBLICK.jahr} `.repeat(4);
+  titel.textContent = `Rückblick ${RUECKBLICK.jahr}`;
+  geist.textContent = RUECKBLICK.jahr;
   text.textContent = RUECKBLICK.text;
 
   if (!RUECKBLICK.bilder.length) {
-    // Drei leere Rahmen, leicht verdreht — die Einladung, Fotos zu schicken.
-    for (let i = 0; i < 3; i++) bilder.append(el('div', 'foto foto--leer mono', i === 1 ? 'Schick uns dein bestes Foto' : 'Foto folgt'));
+    bilder.append(el('p', 'text', 'Noch Fotos vom letzten Mal auf dem Handy? Schick deine Lieblinge in die Gruppe.'));
     return;
   }
   for (const bild of RUECKBLICK.bilder) {
@@ -210,7 +243,7 @@ export function renderLageplan(wurzel, hinweise) {
     wurzel.append(el('p', 'ort__name disp', ANFAHRT.name));
     wurzel.append(el('p', 'text', ANFAHRT.address));
     if (ANFAHRT.mapsUrl) {
-      const link = el('a', 'knopf knopf--lime', 'Route planen ↗');
+      const link = el('a', 'knopf knopf--orange', 'Route planen ↗');
       link.href = ANFAHRT.mapsUrl;
       link.target = '_blank';
       link.rel = 'noopener';
@@ -247,6 +280,7 @@ export function renderMitbringen(liste, stand) {
     const n = WUENSCHE.filter((w) => gehakt.has(w.item)).length;
     stand.textContent = n === WUENSCHE.length ? 'Alles gepackt' : `${n} / ${WUENSCHE.length} gepackt`;
     stand.toggleAttribute('data-voll', n === WUENSCHE.length);
+    liste.style.setProperty('--gepackt', String(n / WUENSCHE.length));
   }
 
   for (const wunsch of WUENSCHE) {
@@ -281,8 +315,8 @@ export function renderPlaylist(wurzel) {
     return;
   }
   const kopf = el('div', 'playlist__kopf');
-  kopf.append(el('h3', 'untertitel disp', 'Warm werden'));
-  const link = el('a', 'knopf knopf--rand', 'In Spotify öffnen ↗');
+  kopf.append(el('h3', 'untertitel disp', 'Unsere Playlist'));
+  const link = el('a', 'knopf knopf--rand', 'In Spotify öffnen');
   link.href = SPOTIFY.playlistUrl;
   link.target = '_blank';
   link.rel = 'noopener';
@@ -293,7 +327,10 @@ export function renderPlaylist(wurzel) {
   // alle, die nur das Datum nachschauen wollen.
   const platz = el('button', 'playlist__platz');
   platz.type = 'button';
-  platz.append(el('span', 'playlist__play', '▶'), el('span', 'mono', 'Playlist hier abspielen'));
+  platz.append(el('span', 'playlist__play'), el('span', 'mono', 'Spotify-Player laden'));
+  const welle = el('span', 'playlist__welle');
+  welle.setAttribute('aria-hidden', 'true');
+  platz.append(welle);
   platz.addEventListener('click', () => {
     const iframe = document.createElement('iframe');
     iframe.src = `https://open.spotify.com/embed/playlist/${id}?theme=0`;
@@ -302,6 +339,7 @@ export function renderPlaylist(wurzel) {
     iframe.allow = 'clipboard-write; encrypted-media; fullscreen; picture-in-picture';
     iframe.title = 'WoodBeat-Playlist bei Spotify';
     platz.replaceWith(iframe);
+    iframe.focus({ preventScroll: true });
   });
   wurzel.append(platz);
 }
@@ -323,7 +361,7 @@ export function renderKodex(liste, crewListe) {
     const zeile = el('li', 'crew__zeile');
     zeile.append(el('span', 'crew__rolle', person.rolle));
     const name = person.name.trim();
-    zeile.append(name ? el('span', 'crew__name mono', name) : el('span', 'crew__offen mono', 'Hand heben'));
+    zeile.append(name ? el('span', 'crew__name mono', name) : el('span', 'crew__offen mono', 'Noch offen'));
     crewListe.append(zeile);
   }
 }

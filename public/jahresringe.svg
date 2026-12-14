@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -180 360 360" fill="none" stroke="#ff993e" stroke-width="1.25">
+  <defs>
+    <path id="ring" d="M-12-162C31-171 52-158 82-142S124-127 144-84 158-32 160-5 177 51 149 88 122 131 76 147 47 162 9 166-63 156-94 133-152 101-160 54-176-6-160-54-126-113-87-135-42-156-12-162Z"/>
+    <g id="paar"><use href="#ring"/><use href="#ring" transform="scale(.966) rotate(5)"/></g>
+  </defs>
+  <use href="#paar"/><use href="#paar" transform="scale(.915) rotate(-6)"/>
+  <use href="#paar" transform="scale(.85) rotate(-12)"/>
+  <use href="#ring" transform="scale(.78) rotate(-8)" stroke-width="3"/>
+  <use href="#paar" transform="scale(.74) rotate(2)"/>
+  <use href="#paar" transform="scale(.68) rotate(10)"/>
+  <use href="#ring" transform="scale(.63) rotate(14)" stroke-width="3"/>
+  <use href="#paar" transform="scale(.585) rotate(18)"/>
+  <use href="#paar" transform="scale(.54) rotate(22)"/>
+  <use href="#paar" transform="scale(.485) rotate(10)" stroke-width="2"/>
+  <use href="#paar" transform="scale(.43) rotate(1)" stroke-width="2"/>
+  <use href="#paar" transform="scale(.36) rotate(-10)" stroke-width="3"/>
+  <use href="#paar" transform="scale(.30) rotate(-19)" stroke-width="3"/>
+  <use href="#ring" transform="scale(.235) rotate(-7)" stroke-width="5"/>
+  <use href="#ring" transform="scale(.18) rotate(-14)" stroke-width="5"/>
+  <use href="#ring" transform="scale(.115) rotate(-22)" stroke-width="10"/>
+</svg>

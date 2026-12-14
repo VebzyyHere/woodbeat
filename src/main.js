@@ -1,17 +1,10 @@
-// ============================================================
-// WoodBeat — Bootstrapping.
-// Inhalte ändern? → src/data.js. Aussehen? → src/style.css.
-//
-// Eine Seite, neun Sektionen. Die Scroll- und Zoom-Animationen
-// sind reines CSS (animation-timeline); hier gibt es nur einen
-// kleinen Ersatz für Browser ohne Scroll-Timelines.
-// ============================================================
-
-import '@fontsource-variable/anybody/standard.css';
+import '@fontsource/anton/latin-400.css';
+import '@fontsource/caveat-brush/latin-400.css';
 import '@fontsource-variable/familjen-grotesk/wght.css';
 import '@fontsource-variable/martian-mono/standard.css';
 import './style.css';
 
+import { initDj } from './dj.js';
 import { FESTIVAL, HINTERGRUND, RSVP } from './data.js';
 import { initCountdown, phase } from './countdown.js';
 import { auszaehlungAlsText, initPolls } from './polls.js';
@@ -30,44 +23,43 @@ const $ = (wahl) => document.querySelector(wahl);
 
 const datumSteht = FESTIVAL.datumBekannt;
 $('#hero-wann').textContent = datumSteht ? FESTIVAL.datumKurz : FESTIVAL.saison;
-$('#hero-satz').textContent = datumSteht
-  ? `Drei Tage, zwei Nächte, ein Wald. Ab ${FESTIVAL.abPreis}.`
-  : 'Das Datum wird bis Ende 2026 verkündet.';
-
-if (datumSteht) {
-  $('#datum-titel').innerHTML = 'Es steht.<br /><em></em>';
-  $('#datum-titel em').textContent = FESTIVAL.datumKurz;
-  $('#datum-intro').textContent = 'Drei Tage, zwei Nächte, ein Wald. Trag’s dir ein — und sag unten Bescheid, ob du kommst.';
-  $('#tipp').hidden = true;
-} else {
-  $('#datum-titel').innerHTML = 'Wann?<br />Verraten wir<br /><em>bis Silvester.</em>';
-  $('#datum-intro').textContent =
-    `Ein Wochenende im ${FESTIVAL.saison}. Drei Tage, zwei Nächte, ein Wald. Das genaue Datum verkünden wir spätestens am 31. Dezember 2026 — bis dahin darfst du tippen.`;
+$('#motto').textContent = FESTIVAL.jahresmotto
+  ? `Unser Motto für ${FESTIVAL.jahr} ist „${FESTIVAL.jahresmotto}“.`
+  : `Das Motto für ${FESTIVAL.jahr} ist noch offen. Schickt eure Ideen in die Gruppe!`;
+function zeigeTermin(stand) {
+  const offen = stand === 'offen';
+  $('#tipp').hidden = datumSteht;
+  const texte = {
+    offen: `Im ${FESTIVAL.saison} ist es wieder so weit. Das genaue Wochenende verraten wir bis Silvester. Was ist dein Tipp?`,
+    verkuendet: `Wir sehen uns im ${FESTIVAL.saison}. Welches Wochenende, erfahrt ihr in der Gruppe. Bis dahin könnt ihr weitertippen.`,
+    vor: `${FESTIVAL.datumKurz} auf dem Stückle. Sag uns Bescheid, ob du dabei bist!`,
+    live: 'Was läuft gerade? Im Zeitplan ist der aktuelle Programmpunkt markiert.',
+    nach: 'Danke fürs Aufbauen, Auflegen, Mittanzen und Aufräumen!',
+  };
+  $('#datum-intro').textContent = texte[stand];
+  $('#dabei-zeile').textContent = [
+    datumSteht ? FESTIVAL.datumKurz : FESTIVAL.saison,
+    offen && 'Datum folgt bis Silvester',
+    FESTIVAL.locationShort,
+  ].filter(Boolean).join(' · ');
 }
 
-$('#dabei-zeile').textContent = [
-  datumSteht ? FESTIVAL.datumKurz : `${FESTIVAL.saison} · Datum folgt bis 31.12.2026`,
-  FESTIVAL.locationShort,
-].join(' · ');
 $('#ab-preis').textContent = `${FESTIVAL.abPreis}.`;
 
 baueBand();
 
-initCountdown(
-  {
-    tage: $('#uhr-tage'), std: $('#uhr-std'), min: $('#uhr-min'),
-    sek: $('#uhr-sek'), label: $('#uhr-label'),
-  },
-  $('#nav-uhr'),
-);
+initCountdown($('.uhr'), zeigeTermin);
 
 // ---------- Sektionen ----------
 
 initPolls({ umfragen: $('#umfragen'), tipp: $('#tipp'), modus: $('#abstimmen-modus') });
-$('#abstimmen-teilen').addEventListener('click', () => teilen(auszaehlungAlsText()));
+$('#abstimmen-teilen').addEventListener('click', () => {
+  teilen(auszaehlungAlsText(), new URL('#abstimmen', location.href).href);
+});
 
 renderSound($('#sound-bpm'), $('#sound-satz'), $('#sound-liste'));
 renderLineup($('#lineup-liste'), $('#lineup-hinweis'));
+initDj($('#dj'), $('#lineup-liste'));
 renderLaufplan($('#tag-reiter'), $('#lauf-liste'));
 renderPlaylist($('#spotify'));
 renderTickets($('#tickets-liste'), $('#tickets-hinweis'));
@@ -93,6 +85,11 @@ const waehleTicket = initRsvp({
 ticketKnoepfeVerbinden(waehleTicket);
 
 initAudio($('#ton'), $('#ton-label'), HINTERGRUND.soundcloud);
+// Verhindert zwei gleichzeitig laufende Tonquellen beim Wechsel zur Playlist.
+$('#spotify').addEventListener('click', (e) => {
+  const ton = $('#ton');
+  if (e.target.closest('button, a') && ton.getAttribute('aria-pressed') === 'true') ton.click();
+}, true);
 if (HINTERGRUND.soundcloud) {
   const link = $('#song-link');
   link.href = HINTERGRUND.soundcloud;
@@ -102,27 +99,39 @@ if (HINTERGRUND.soundcloud) {
 initMenue();
 initNavZustand();
 initRevealErsatz();
+if (!reducedMotion) {
+  const funken = $('.funken');
+  for (let i = 0; i < 38; i++) {
+    const licht = document.createElement('i');
+    licht.style.left = `${Math.random() * 100}%`;
+    licht.style.top = `${55 + Math.random() * 45}%`;
+    licht.style.animationDuration = `${5 + Math.random() * 8}s`;
+    licht.style.animationDelay = `${-Math.random() * 13}s`;
+    funken.append(licht);
+  }
+  new IntersectionObserver(([e]) => funken.hidden = !e.isIntersecting).observe($('#top'));
+}
 
 // Während des Festivals ist der Laufplan das Wichtigste — direkt hin.
 if (phase() === 'live' && !location.hash) {
-  document.getElementById('programm')?.scrollIntoView();
+  document.getElementById('zeitplan')?.scrollIntoView();
 }
 
 // ============================================================
 // Bausteine
 // ============================================================
 
-/** Motto viermal einfüllen — das Band läuft beim Scrollen um 50 % weiter. */
+/** Auch ein kurzes Motto füllt das Band beim Scrollen. */
 function baueBand() {
   const spur = $('#band-spur');
-  const teile = FESTIVAL.motto.split('·').map((s) => s.trim());
-  for (let runde = 0; runde < 4; runde++) {
+  const teile = (FESTIVAL.jahresmotto || FESTIVAL.motto).split('·').map((s) => s.trim());
+  for (let runde = 0; runde < Math.max(4, Math.ceil(16 / teile.length)); runde++) {
     for (const teil of teile) {
       const wort = document.createElement('span');
       wort.textContent = teil;
       const stern = document.createElement('span');
       stern.className = 'band__stern';
-      stern.textContent = '✺';
+
       spur.append(wort, stern);
     }
   }
@@ -137,7 +146,12 @@ function initMenue() {
     knopf.setAttribute('aria-expanded', String(offen));
     knopf.querySelector('.nav__menue-text').textContent = offen ? 'Zu' : 'Menü';
     document.documentElement.classList.toggle('menue-offen', offen);
+    if (offen) nav.querySelector('.nav__links a').focus({ preventScroll: true });
   };
+  matchMedia('(min-width: 1000px)').addEventListener('change', () => setze(false));
+  nav.addEventListener('focusout', (e) => {
+    if (e.relatedTarget && !nav.contains(e.relatedTarget)) setze(false);
+  });
   knopf.addEventListener('click', () => setze(!nav.hasAttribute('data-offen')));
   for (const link of nav.querySelectorAll('.nav__links a, .nav__dabei, .nav__marke')) {
     link.addEventListener('click', () => setze(false));
@@ -151,29 +165,35 @@ function initMenue() {
 }
 
 /**
- * Die Navigation wird erst nach dem Kopf massiv, und der Link der
+ * Die Navigation erhält beim Scrollen einen Hintergrund und der Link der
  * Sektion im Bild wird markiert.
  */
 function initNavZustand() {
   const nav = $('.nav');
   new IntersectionObserver(([e]) => nav.toggleAttribute('data-fest', !e.isIntersecting), {
-    rootMargin: '-80px 0px 0px 0px',
-  }).observe($('#top'));
+    rootMargin: '-12px 0px 0px 0px',
+  }).observe($('.nav-start'));
 
   const links = new Map(
     [...document.querySelectorAll('.nav__links a')].map((a) => [a.getAttribute('href').slice(1), a]),
   );
-  const beobachter = new IntersectionObserver((eintraege) => {
-    for (const e of eintraege) {
-      if (!e.isIntersecting) continue;
-      for (const a of links.values()) a.removeAttribute('aria-current');
-      links.get(e.target.id)?.setAttribute('aria-current', 'true');
-    }
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  for (const id of links.keys()) {
-    const sektion = document.getElementById(id);
-    if (sektion) beobachter.observe(sektion);
+  // Beobachte nur Hauptabschnitte. Prozentuale rootMargin-Werte beziehen
+  // sich auch vertikal auf die Breite und versagen im Querformat.
+  let beobachter;
+  function beobachten() {
+    beobachter?.disconnect();
+    const linie = Math.round(innerHeight * 0.35);
+    beobachter = new IntersectionObserver((eintraege) => {
+      for (const e of eintraege) {
+        if (!e.isIntersecting) continue;
+        for (const a of links.values()) a.removeAttribute('aria-current');
+        links.get(e.target.id)?.setAttribute('aria-current', 'location');
+      }
+    }, { rootMargin: `-${linie}px 0px -${innerHeight - linie - 1}px 0px` });
+    for (const bereich of document.querySelectorAll('#top,main > section')) beobachter.observe(bereich);
   }
+  beobachten();
+  addEventListener('resize', beobachten);
 }
 
 /**

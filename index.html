@@ -4,121 +4,137 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#0e1810" />
+  <meta name="theme-color" content="#031d1b" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
   <!-- Link-Vorschau (WhatsApp & Co.). og:image MUSS 1200×630 bleiben. -->
   <meta property="og:title" content="WoodBeat 2027 🌲" />
-  <meta property="og:description" content="Sommer 2027. Hard Techno im Wald, 150+ BPM. Drei Tage, zwei Nächte. Das Datum kommt bis Silvester — tipp mit." />
+  <meta property="og:description" content="Sommer 2027. Drei Tage, zwei Nächte, ein Stückle. Unser privates Festival unter Freunden. Stimm mit ab und such dir einen DJ-Slot aus." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://vebzyyhere.github.io/woodbeat/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="WoodBeat auf dem Stückle im Sommer 2027" />
   <title>WoodBeat 2027</title>
 </head>
 <body>
   <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
 
   <!-- ================= NAVIGATION ================= -->
+  <div class="nav-start" aria-hidden="true"></div>
   <nav class="nav" aria-label="Hauptnavigation">
-    <a class="nav__marke" href="#top">WoodBeat<span>*</span>27</a>
+    <a class="nav__marke disp" href="#top"><img src="/favicon.svg" alt="" width="44" height="40"/>WoodBeat</a>
     <ul class="nav__links" id="nav-links">
-      <li><a href="#datum">Datum</a></li>
+      <li><a href="#datum">Festival</a></li>
       <li><a href="#sound">Sound</a></li>
-      <li><a href="#abstimmen">Abstimmen</a></li>
       <li><a href="#programm">Programm</a></li>
+      <li class="mobil"><a href="#zeitplan">Zeitplan</a></li>
+      <li><a href="#abstimmen">Abstimmen</a></li>
       <li><a href="#tickets">Tickets</a></li>
-      <li><a href="#praktisch">Praktisch</a></li>
-      <li><a href="#fragen">Fragen</a></li>
+      <li><a href="#praktisch">Infos</a></li>
+      <li class="mobil"><a href="#packliste">Packliste</a></li>
+      <li class="mobil"><a href="#fragen">Fragen</a></li>
     </ul>
     <div class="nav__rechts">
-      <span class="nav__uhr" id="nav-uhr"></span>
-      <button class="nav__ton" type="button" id="ton" aria-pressed="false">
-        <span class="nav__eq" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span id="ton-label">Ton</span>
-      </button>
-      <a class="knopf knopf--lime nav__dabei" href="#dabei">Ich bin dabei</a>
+      <a class="knopf knopf--orange nav__dabei" href="#dabei">Ich bin dabei
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+      </a>
       <button class="nav__menue" type="button" id="menue-knopf" aria-expanded="false" aria-controls="nav-links">
-        <span class="nav__menue-strich" aria-hidden="true"></span>
-        <span class="nav__menue-text">Menü</span>
+        <span class="nav__menue-text sr-only">Menü</span>
       </button>
     </div>
   </nav>
 
-  <!-- ================= HERO ================= -->
-  <!-- Hartkodiert: die Wortmarke ist das LCP-Element und wartet nicht auf JS. -->
   <header class="hero" id="top">
-    <div class="hero__ringe" aria-hidden="true">
-      <svg class="hero__ringe-svg" viewBox="0 0 400 400" fill="none" stroke="currentColor">
-        <circle cx="200" cy="200" r="190" stroke-opacity=".10"/>
-        <circle cx="203" cy="198" r="162" stroke-opacity=".14" stroke-width="1.5" stroke-dasharray="3 7"/>
-        <circle cx="198" cy="202" r="134" stroke-opacity=".18"/>
-        <circle cx="201" cy="199" r="104" stroke-opacity=".24" stroke-width="2" stroke-dasharray="40 6 2 6"/>
-        <circle cx="199" cy="201" r="76" stroke-opacity=".3"/>
-        <circle cx="200" cy="200" r="48" stroke-opacity=".42" stroke-width="1.5"/>
-        <circle cx="200" cy="200" r="22" stroke-opacity=".6"/>
-      </svg>
+    <picture class="lichtung">
+      <source media="(max-aspect-ratio: 4/5)" srcset="/stueckle-hoch.webp" />
+      <img src="/stueckle.webp" fetchpriority="high" alt=""/>
+    </picture>
+    <div class="funken" aria-hidden="true"></div>
+    <div class="hero__plakat">
+      <div class="hero__datum">
+        <svg viewBox="0 0 86 32" aria-hidden="true">
+          <path id="welle" d="M2 16h10m6-2v4m6-8v12m6-7v2m6-10v18m6-22v26m6-18v10m6-15v20m6-13v6m6-9v12m6-7v2m6-3v4m6-2h1"/>
+        </svg>
+        <a id="hero-wann" href="#datum">Sommer 2027</a>
+        <svg viewBox="0 0 86 32" aria-hidden="true"><use href="#welle"/></svg>
+      </div>
+      <h1 class="hero__wort"><img src="/woodbeat.svg" alt="WoodBeat" width="1003" height="240" /></h1>
+      <p class="hero__satz pinsel">Drei Tage. Zwei Nächte. Ein Stückle.</p>
     </div>
-    <p class="hero__kicker mono hero__auf">Privates Hard-Techno-Festival · Open Air im Wald · 150+ BPM</p>
-    <h1 class="hero__wort disp">Woodbeat</h1>
-    <div class="hero__fuss hero__auf">
-      <span class="pille disp" id="hero-wann">Sommer 2027</span>
-      <span class="hero__satz mono" id="hero-satz">Das Datum wird bis Ende 2026 verkündet.</span>
-    </div>
-    <p class="hero__scroll mono" aria-hidden="true">
-      <span>Scroll rein in den Wald</span>
-      <svg width="18" height="28" viewBox="0 0 18 28" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="16" height="26" rx="8"/><line class="blink" x1="9" y1="7" x2="9" y2="12"/></svg>
-    </p>
+    <button class="ton" type="button" id="ton" aria-pressed="false" aria-label="Festival-Sound">
+      <span class="ton__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span id="ton-label">Sound aus</span>
+    </button>
+    <a class="hero__scroll" href="#datum" aria-label="Weiter zum Festival">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2v19M4 13l8 8 8-8"/></svg>
+    </a>
+    <svg class="sticker" viewBox="0 0 120 120" role="img" aria-label="Friends only – nur für den Freundeskreis">
+      <defs><path id="kreis" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0"/></defs>
+      <circle cx="60" cy="60" r="59" fill="currentColor"/>
+      <g fill="var(--nacht)">
+        <text><textPath href="#kreis" textLength="132">FRIENDS ONLY • </textPath><textPath href="#kreis" startOffset="50%" textLength="132">FRIENDS ONLY • </textPath></text>
+        <ellipse cx="50" cy="51" rx="4" ry="10"/><ellipse cx="70" cy="51" rx="4" ry="10"/>
+      </g>
+      <path d="M37 64Q60 98 83 64M33 66l8-5m38 0 8 5" stroke="var(--nacht)" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </svg>
   </header>
 
-  <!-- Motto — läuft mit dem Scrollen, nicht von selbst. -->
-  <div class="band" aria-hidden="true">
-    <div class="band__spur disp" id="band-spur"></div>
-  </div>
-
   <main id="inhalt">
-
-    <!-- ================= 01 DATUM ================= -->
-    <section class="sek raster" id="datum" aria-labelledby="datum-titel">
-      <div class="datum__kopf">
-        <p class="nr mono">01 — Das große Geheimnis</p>
-        <h2 class="titel disp dehnen" id="datum-titel"></h2>
+    <section class="sek" id="datum" aria-labelledby="datum-titel">
+      <div class="datum__kopf raster">
+        <div>
+          <h2 class="titel disp dehnen" id="datum-titel">Zurück aufs<br/><em>Stückle.</em></h2>
+          <p class="text">Was mit einer Schnapsidee unter Freunden anfing, ist jetzt unser eigenes kleines Festival. Freitags schleppen wir zusammen die Boxen in den Garten. Abends legen wir füreinander auf.</p>
+          <p class="text" id="motto"></p>
+          <p class="text" id="datum-intro"></p>
+        </div>
+        <div class="uhr auf" role="timer" aria-live="off">
+          <div class="uhr__ringe" aria-hidden="true"></div>
+          <div class="uhr__feld"><span class="uhr__zahl disp" id="uhr-tage">–</span><span class="mono">Tage</span></div>
+          <div class="uhr__feld"><span class="uhr__zahl disp" id="uhr-std">–</span><span class="mono">Stunden</span></div>
+          <div class="uhr__feld"><span class="uhr__zahl disp" id="uhr-min">–</span><span class="mono">Minuten</span></div>
+          <div class="uhr__feld"><span class="uhr__zahl disp" id="uhr-sek">–</span><span class="mono">Sekunden</span></div>
+          <p class="uhr__label pinsel" id="uhr-label"></p>
+        </div>
       </div>
-      <p class="datum__intro auf" id="datum-intro"></p>
-
-      <div class="uhr auf" role="timer" aria-live="off">
-        <div class="uhr__feld"><span class="uhr__zahl disp uhr__zahl--lime" id="uhr-tage">–</span><span class="mono">Tage</span></div>
-        <div class="uhr__feld"><span class="uhr__zahl disp" id="uhr-std">–</span><span class="mono">Stunden</span></div>
-        <div class="uhr__feld"><span class="uhr__zahl disp" id="uhr-min">–</span><span class="mono">Minuten</span></div>
-        <div class="uhr__feld"><span class="uhr__zahl disp" id="uhr-sek">–</span><span class="mono">Sekunden</span></div>
-        <p class="uhr__label mono" id="uhr-label"></p>
-      </div>
-
-      <!-- Tippspiel: nur solange FESTIVAL.datumBekannt === false -->
       <div class="tipp" id="tipp"></div>
     </section>
 
-    <!-- ================= DREI / ZWEI / EIN ================= -->
-    <section class="gleiten" aria-label="Drei Tage, zwei Nächte, ein Wald">
-      <p class="gleiten__zeile disp gleiten--l">Drei Tage <span class="kontur">Drei Tage</span></p>
-      <p class="gleiten__zeile gleiten__zeile--lime disp gleiten--r">Zwei Nächte <span class="kontur">Zwei Nächte</span></p>
-      <p class="gleiten__zeile disp gleiten--l">Ein Wald <span class="kontur">Ein Wald Ein Wald</span></p>
+    <div class="band" aria-hidden="true"><div class="band__spur disp" id="band-spur"></div></div>
+
+    <section class="sek sound raster" id="sound" aria-labelledby="sound-titel">
+      <img class="sound__bild" src="/platten.webp" alt="" loading="lazy" width="960" height="960" />
+      <div>
+        <h2 class="sound__bpm disp dehnen" id="sound-titel"><span id="sound-bpm"></span> BPM</h2>
+        <p class="text" id="sound-satz"></p>
+        <ul class="sound__liste" id="sound-liste"></ul>
+      </div>
+      <div class="playlist" id="spotify"></div>
     </section>
 
-    <!-- ================= DER SOUND ================= -->
-    <section class="sek sound" id="sound" aria-labelledby="sound-titel">
-      <p class="nr mono">Der Sound</p>
-      <h2 class="sound__bpm disp dehnen" id="sound-titel"><span id="sound-bpm"></span> <span class="sound__einheit">BPM</span></h2>
-      <p class="sound__satz auf" id="sound-satz"></p>
-      <ul class="sound__liste" id="sound-liste"></ul>
+    <section class="sek sek--hell" id="programm" aria-labelledby="programm-titel">
+      <div class="linie-kopf">
+        <h2 class="titel disp dehnen" id="programm-titel">Am Pult</h2>
+        <div>
+          <p class="text" id="lineup-hinweis"></p>
+          <a class="sprung-link" href="#zeitplan">Zum Zeitplan</a>
+        </div>
+      </div>
+      <ol class="lineup" id="lineup-liste"></ol>
+      <div class="laufplan" id="zeitplan">
+        <div class="laufplan__kopf">
+          <h3 class="untertitel disp">Zeitplan</h3>
+          <div class="reiter" role="tablist" aria-label="Festivaltag" id="tag-reiter"></div>
+        </div>
+        <ol class="laufplan__liste" id="lauf-liste" role="tabpanel"></ol>
+      </div>
     </section>
 
-    <!-- ================= 02 ABSTIMMEN (hell) ================= -->
-    <section class="sek sek--hell sek--rund" id="abstimmen" aria-labelledby="abstimmen-titel">
+    <section class="sek sek--hell" id="abstimmen" aria-labelledby="abstimmen-titel">
       <div class="raster">
         <div class="abstimmen__kopf">
-          <p class="nr mono">02 — Du entscheidest mit</p>
-          <h2 class="titel disp dehnen" id="abstimmen-titel">Bau dir dein Festival.</h2>
+          <h2 class="titel disp dehnen" id="abstimmen-titel">Ihr stimmt ab.</h2>
           <p class="text" id="abstimmen-modus"></p>
           <button class="knopf knopf--rand" type="button" id="abstimmen-teilen">Stand in die Gruppe schicken</button>
         </div>
@@ -126,46 +142,23 @@
       </div>
     </section>
 
-    <!-- ================= 03 PROGRAMM (hell) ================= -->
-    <section class="sek sek--hell" id="programm" aria-labelledby="programm-titel">
-      <div class="linie-kopf">
-        <div>
-          <p class="nr mono">03 — Programm</p>
-          <h2 class="titel disp dehnen" id="programm-titel">Wer spielt?</h2>
-        </div>
-        <p class="text" id="lineup-hinweis"></p>
-      </div>
-      <ol class="lineup" id="lineup-liste"></ol>
-
-      <div class="laufplan">
-        <div class="laufplan__kopf">
-          <h3 class="untertitel disp">Laufplan</h3>
-          <div class="reiter" role="tablist" aria-label="Festivaltag" id="tag-reiter"></div>
-        </div>
-        <ol class="laufplan__liste" id="lauf-liste"></ol>
-      </div>
-
-      <div class="playlist auf" id="spotify"></div>
-    </section>
-
     <!-- ================= 04 TICKETS & BAR ================= -->
     <section class="sek" id="tickets" aria-labelledby="tickets-titel">
-      <p class="nr mono">04 — Tickets &amp; Bar</p>
-      <h2 class="titel titel--xl disp dehnen" id="tickets-titel">Rein kommst du<br />ab <em id="ab-preis"></em></h2>
+      <h2 class="titel titel--xl disp dehnen" id="tickets-titel">Tickets ab <em id="ab-preis"></em></h2>
       <div class="tickets" id="tickets-liste"></div>
       <p class="kleingedruckt mono" id="tickets-hinweis"></p>
 
-      <div class="bar raster auf">
-        <h3 class="bar__titel disp">Die<br />Bar.</h3>
+      <div class="bar raster auf" id="bar">
+        <h3 class="bar__titel disp">An der Bar</h3>
         <div class="bar__spalten" id="bar-liste"></div>
       </div>
     </section>
 
     <!-- ================= 05 RÜCKBLICK ================= -->
     <section class="sek rueckblick" id="rueckblick" aria-labelledby="rueckblick-titel">
-      <p class="rueckblick__jahr disp gleiten--r" aria-hidden="true" id="rueckblick-geist"></p>
+      <p class="rueckblick__jahr disp" aria-hidden="true" id="rueckblick-geist"></p>
       <div class="raster auf rueckblick__inhalt">
-        <h2 class="nr mono rueckblick__nr" id="rueckblick-titel"></h2>
+        <h2 class="pinsel rueckblick__nr" id="rueckblick-titel"></h2>
         <p class="rueckblick__text" id="rueckblick-text"></p>
         <div class="rueckblick__bilder" id="rueckblick-bilder"></div>
       </div>
@@ -173,16 +166,21 @@
 
     <!-- ================= 06 PRAKTISCH ================= -->
     <section class="sek" id="praktisch" aria-labelledby="praktisch-titel">
-      <p class="nr mono">06 — Praktisch</p>
-      <h2 class="titel disp dehnen" id="praktisch-titel">Hinkommen.<br />Einpacken.<br /><em>Klarkommen.</em></h2>
+      <h2 class="titel disp dehnen" id="praktisch-titel">Gut zu <em>wissen.</em></h2>
 
+      <nav class="spruenge" aria-label="Direkt zu den Infos">
+        <a href="#packliste">Packliste</a>
+        <a href="#kodex">Unsere Regeln</a>
+        <a href="#crew">Crew</a>
+        <a href="#fragen">Fragen</a>
+      </nav>
       <div class="praktisch raster">
         <div class="anfahrt auf">
           <h3 class="untertitel disp">Anfahrt</h3>
           <div id="lageplan-ort"></div>
           <ul class="hinweise" id="lageplan-hinweise"></ul>
         </div>
-        <div class="packen auf">
+        <div class="packen auf" id="packliste">
           <div class="packen__kopf">
             <h3 class="untertitel disp">Mitbringen</h3>
             <p class="mono packen__stand" id="pack-stand" aria-live="polite"></p>
@@ -191,13 +189,15 @@
         </div>
       </div>
 
+      <div class="camp"><img src="/camp.webp" alt="" width="1540" height="770" loading="lazy" /></div>
       <div class="kodex" id="kodex">
-        <h3 class="untertitel disp">Waldkodex</h3>
+        <h3 class="untertitel disp">Auf dem Stückle</h3>
         <ol class="kodex__liste" id="kodex-liste"></ol>
       </div>
 
-      <div class="crew auf">
+      <div class="crew auf" id="crew">
         <h3 class="untertitel disp">Crew</h3>
+        <p class="text">Du kannst eine Schicht übernehmen? Meld dich in der Gruppe.</p>
         <ul class="crew__liste" id="crew-liste"></ul>
       </div>
     </section>
@@ -205,27 +205,26 @@
     <!-- ================= 07 FRAGEN ================= -->
     <section class="sek raster" id="fragen" aria-labelledby="fragen-titel">
       <div class="fragen__kopf">
-        <p class="nr mono">07 — Kleingedrucktes</p>
         <h2 class="titel disp dehnen" id="fragen-titel">Fragen?</h2>
       </div>
       <div class="faq" id="faq-liste"></div>
     </section>
 
-    <!-- ================= DABEI (lime) ================= -->
-    <section class="dabei sek--rund" id="dabei" aria-labelledby="dabei-titel">
+    <!-- ================= DABEI ================= -->
+    <section class="dabei" id="dabei" aria-labelledby="dabei-titel">
       <p class="mono" id="dabei-zeile"></p>
       <h2 class="dabei__titel disp" id="dabei-titel">Kommst du?</h2>
       <p class="dabei__zaehler disp" id="rsvp-zaehler" aria-live="polite"></p>
       <p class="mono dabei__aufteilung" id="rsvp-aufteilung"></p>
 
-      <form class="rsvp" id="rsvp-form" novalidate>
+      <form class="rsvp" id="rsvp-form" method="post" novalidate>
         <div class="feld">
           <label class="feld__label mono" for="rsvp-name">Dein Name</label>
           <input class="feld__eingabe" id="rsvp-name" name="name" type="text"
             autocomplete="given-name" maxlength="40" required placeholder="Vorname reicht" />
         </div>
         <fieldset class="feld">
-          <legend class="feld__label mono">Was nimmst du?</legend>
+          <legend class="feld__label mono">Dein Ticket</legend>
           <div class="reiter reiter--dunkel" id="rsvp-ticket"></div>
         </fieldset>
         <div class="feld">
@@ -242,13 +241,32 @@
       </form>
 
       <footer class="fuss">
-        <span class="fuss__marke disp">WoodBeat</span>
+        <a class="fuss__marke disp" href="#top" aria-label="WoodBeat – zurück nach oben">
+          <img src="/woodbeat.svg" alt="" width="1003" height="240" />
+        </a>
         <a class="mono fuss__song" id="song-link" target="_blank" rel="noopener" hidden></a>
-        <span class="mono fuss__text">Privat · Freundeskreis<br />Gesetzt am Küchentisch. 150 BPM aufwärts.</span>
+        <span class="mono fuss__text">Privat · Freundeskreis<br />Bis auf dem Stückle!</span>
+        <a class="oben" href="#top" aria-label="Zurück nach oben">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 22V3M4 11l8-8 8 8"/></svg>
+        </a>
       </footer>
     </section>
   </main>
 
+  <dialog id="dj" class="dj sek--hell" aria-labelledby="dj-title">
+    <form method="dialog"><button class="dj__zu" aria-label="Schließen">×</button></form>
+    <h2 id="dj-title" class="untertitel disp">Dein Set</h2>
+    <label class="feld">Freier Slot<select id="dj-slot"></select></label>
+    <label class="feld">Musikrichtung<select id="dj-genre"></select></label>
+    <label class="feld" id="dj-custom" hidden>Dein Sound<input id="dj-sound" maxlength="60" placeholder="z. B. Acid Techno"/></label>
+    <label class="feld">Nachricht für die Gruppe<textarea id="dj-text" rows="4" readonly></textarea></label>
+    <p>Wähle beim Teilen unsere Gruppe aus. Der Slot ist erst nach Rücksprache fest.</p>
+    <div class="dj__aktion">
+      <button type="button" class="knopf knopf--dunkel" id="dj-share">Nachricht teilen</button>
+      <button type="button" class="knopf knopf--rand" id="dj-copy">Kopieren</button>
+    </div>
+    <p id="dj-status" role="status"></p>
+  </dialog>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

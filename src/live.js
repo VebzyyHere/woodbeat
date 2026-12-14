@@ -18,7 +18,12 @@ const RSVP_KEY = 'woodbeat-rsvp';
 /** Läuft die Auszählung über den Server oder nur lokal? */
 export const liveEnabled = () => Boolean(SUPABASE.url && SUPABASE.key);
 
+// Blockierter Browserspeicher darf weder Auswahl noch Geräte-ID bei
+// jedem Klick zurücksetzen. Der Ersatz gilt nur bis zum nächsten Laden.
+const sitzung = new Map();
+
 function lies(key, fallback) {
+  if (sitzung.has(key)) return sitzung.get(key);
   try {
     return JSON.parse(localStorage.getItem(key) ?? '') ?? fallback;
   } catch {
@@ -29,8 +34,9 @@ function lies(key, fallback) {
 function schreib(key, wert) {
   try {
     localStorage.setItem(key, JSON.stringify(wert));
+    sitzung.delete(key);
   } catch {
-    /* privater Modus o.ä. — die Seite funktioniert trotzdem */
+    sitzung.set(key, wert);
   }
 }
 
@@ -40,6 +46,7 @@ function schreib(key, wert) {
  * kann erneut abstimmen — für einen Freundeskreis ausreichend.
  */
 export function getVoterId() {
+  if (sitzung.has(VOTER_KEY)) return sitzung.get(VOTER_KEY);
   let id = null;
   try {
     id = localStorage.getItem(VOTER_KEY);
@@ -51,7 +58,7 @@ export function getVoterId() {
     try {
       localStorage.setItem(VOTER_KEY, id);
     } catch {
-      /* ignorieren */
+      sitzung.set(VOTER_KEY, id);
     }
   }
   return id;
@@ -86,8 +93,10 @@ async function rpc(fn, body) {
       signal: AbortSignal.timeout(ZEITLIMIT),
     });
     if (!res.ok) return null;
-    const text = await res.text();
-    return text ? JSON.parse(text) : true;
+    // Die drei Schreibfunktionen geben laut setup.sql void zurück.
+    // PostgREST kann das als 204 oder als JSON-null ausliefern.
+    if (body) return true;
+    return await res.json();
   } catch {
     return null;
   }
@@ -126,56 +135,44 @@ export async function fetchResults() {
   return ergebnis;
 }
 
-/**
- * Stimme abgeben. Ersetzt die bisherige Auswahl dieses Geräts für
- * diese Umfrage — es entsteht nie eine Zusatzstimme.
- * @returns {Promise<boolean>} true = beim Server angekommen
- */
-export async function castVote(pollId, keys) {
-  merkeWahl(pollId, keys);
-  if (!liveEnabled()) return false;
+// Pro Umfrage höchstens ein Schreibvorgang gleichzeitig. Bei schnellen
+// Änderungen zählt danach nur die neueste Kombination aus der Outbox.
+const sendungen = new Map();
 
-  const ok = await rpc('cast_vote', {
-    p_poll: pollId,
-    p_voter: getVoterId(),
-    p_options: keys,
-  });
+export const ausstehend = (id) => Object.hasOwn(lies(OUTBOX_KEY, {}), id);
+export const outboxOffen = () => Object.keys(lies(OUTBOX_KEY, {})).length > 0;
 
-  if (ok === null) {
-    // Nicht durchgekommen: in die Outbox, geht beim nächsten
-    // Seitenaufruf oder sobald wieder Netz da ist automatisch raus.
+async function senden(id) {
+  while (ausstehend(id)) {
+    const keys = lies(OUTBOX_KEY, {})[id];
+    const ok = await rpc('cast_vote', { p_poll: id, p_voter: getVoterId(), p_options: keys });
+    if (ok === null) return false;
     const box = lies(OUTBOX_KEY, {});
-    box[pollId] = keys;
-    schreib(OUTBOX_KEY, box);
-    return false;
-  }
-
-  const box = lies(OUTBOX_KEY, {});
-  if (pollId in box) {
-    delete box[pollId];
-    schreib(OUTBOX_KEY, box);
+    if (JSON.stringify(box[id]) === JSON.stringify(keys)) {
+      delete box[id];
+      schreib(OUTBOX_KEY, box);
+    }
   }
   return true;
 }
 
-export const outboxOffen = () => Object.keys(lies(OUTBOX_KEY, {})).length > 0;
-
-/** Liegengebliebene Stimmen nachsenden. @returns {Promise<boolean>} etwas gesendet? */
-export async function flushOutbox() {
-  const box = lies(OUTBOX_KEY, {});
-  const offen = Object.entries(box);
-  if (!offen.length || !liveEnabled()) return false;
-
-  let gesendet = false;
-  for (const [pollId, keys] of offen) {
-    const ok = await rpc('cast_vote', { p_poll: pollId, p_voter: getVoterId(), p_options: keys });
-    if (ok !== null) {
-      delete box[pollId];
-      gesendet = true;
-    }
+function einreihen(id) {
+  if (!sendungen.has(id)) {
+    sendungen.set(id, senden(id).finally(() => sendungen.delete(id)));
   }
-  schreib(OUTBOX_KEY, box);
-  return gesendet;
+  return sendungen.get(id);
+}
+
+export async function castVote(pollId, keys) {
+  merkeWahl(pollId, keys);
+  if (!liveEnabled()) return false;
+  schreib(OUTBOX_KEY, { ...lies(OUTBOX_KEY, {}), [pollId]: keys });
+  return einreihen(pollId);
+}
+
+export async function flushOutbox() {
+  if (!liveEnabled()) return;
+  await Promise.all(Object.keys(lies(OUTBOX_KEY, {})).map(einreihen));
 }
 
 /** Anteil an den Abstimmenden — die Basis ist immer `voters`. */
@@ -201,7 +198,8 @@ export const eigeneZusage = () => lies(RSVP_KEY, null);
  * @returns {Promise<boolean>} true = beim Server angekommen
  */
 export async function saveRsvp({ name, ticket, notiz }) {
-  schreib(RSVP_KEY, { name, ticket, notiz });
+  const zusage = { name, ticket, notiz };
+  schreib(RSVP_KEY, { ...zusage, ausstehend: liveEnabled() });
   if (!liveEnabled()) return false;
   const ok = await rpc('upsert_rsvp', {
     p_voter: getVoterId(),
@@ -209,18 +207,21 @@ export async function saveRsvp({ name, ticket, notiz }) {
     p_ticket: ticket,
     p_note: notiz || null,
   });
+  if (ok !== null) schreib(RSVP_KEY, zusage);
   return ok !== null;
 }
 
 /** Eigene Zusage zurückziehen. */
 export async function deleteRsvp() {
+  // Erst nach Bestätigung zurücksetzen, damit ein erneuter Versuch möglich bleibt.
+  if (liveEnabled() && await rpc('delete_rsvp', { p_voter: getVoterId() }) === null) return false;
+  sitzung.delete(RSVP_KEY);
   try {
     localStorage.removeItem(RSVP_KEY);
   } catch {
-    /* ignorieren */
+    sitzung.set(RSVP_KEY, null);
   }
-  if (!liveEnabled()) return false;
-  return (await rpc('delete_rsvp', { p_voter: getVoterId() })) !== null;
+  return true;
 }
 
 /**

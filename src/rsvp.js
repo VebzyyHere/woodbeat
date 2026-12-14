@@ -24,6 +24,12 @@ function zeichneZaehler(zaehlerEl, aufteilungEl) {
     return;
   }
 
+  if (stand.lokal && liveEnabled()) {
+    zaehlerEl.textContent = 'Zahl der Zusagen gerade unbekannt';
+    zaehlerEl.removeAttribute('data-voll');
+    aufteilungEl.textContent = 'Wir versuchen es wieder, sobald die Verbindung steht.';
+    return;
+  }
   const n = stand.gesamt;
   if (!n) {
     zaehlerEl.textContent = 'Noch niemand — mach den Anfang';
@@ -36,11 +42,7 @@ function zeichneZaehler(zaehlerEl, aufteilungEl) {
     .filter(([, anzahl]) => anzahl > 0)
     .map(([key, anzahl]) => `${anzahl}× ${ticketName(key)}`);
 
-  if (stand.lokal && liveEnabled()) {
-    // Server eingerichtet, aber gerade nicht erreichbar (z. B. pausiert).
-    aufteilungEl.textContent =
-      'Die gemeinsame Zählung ist gerade nicht erreichbar — hier steht vorerst nur deine eigene Zusage.';
-  } else if (stand.lokal) {
+  if (stand.lokal) {
     aufteilungEl.textContent =
       'Gezählt wird bisher nur auf diesem Gerät — die gemeinsame Zählung kommt, sobald die Datenbank steht.';
   } else {
@@ -90,13 +92,27 @@ export function initRsvp({ form, zaehler, aufteilung, ticketWahl, name, notiz, s
     notiz.value = meine.notiz ?? '';
     senden.textContent = 'Eintrag ändern';
     loeschen.hidden = false;
-    status.textContent = 'Du stehst auf der Liste.';
+    if (meine.ausstehend) {
+      status.textContent = 'Deine Zusage wurde noch nicht bestätigt. Bitte versuche es erneut.';
+      senden.textContent = 'Erneut senden';
+    } else {
+      status.textContent = liveEnabled() ? 'Du stehst auf der Liste.' : 'Auf diesem Gerät gespeichert.';
+    }
   }
 
   zeichneZaehler(zaehler, aufteilung);
 
+  function sperren(aktiv) {
+    for (const feld of form.elements) feld.disabled = aktiv;
+    form.setAttribute('aria-busy', String(aktiv));
+  }
+
+  let anfrage = 0;
   async function hole() {
-    stand = await fetchRsvpCount();
+    const nr = ++anfrage;
+    const ergebnis = await fetchRsvpCount();
+    if (nr !== anfrage) return;
+    stand = ergebnis;
     geladen = true;
     zeichneZaehler(zaehler, aufteilung);
   }
@@ -104,6 +120,11 @@ export function initRsvp({ form, zaehler, aufteilung, ticketWahl, name, notiz, s
   // Sofort holen — eine winzige Anfrage. Früher erst beim Reinscrollen
   // (IntersectionObserver); das hing, wo der Observer nie feuerte.
   hole();
+
+  addEventListener('online', hole);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) hole();
+  });
 
   form.addEventListener('submit', async (ereignis) => {
     ereignis.preventDefault();
@@ -127,21 +148,21 @@ export function initRsvp({ form, zaehler, aufteilung, ticketWahl, name, notiz, s
       return;
     }
 
-    senden.disabled = true;
+    sperren(true);
     status.textContent = 'Wird eingetragen …';
     puls(9, 140);
     if (navigator.userActivation?.isActive) navigator.vibrate?.(12);
 
     const angekommen = await saveRsvp({ name: gewaehlt, ticket, notiz: notiz.value.trim() });
-    senden.disabled = false;
+    sperren(false);
     senden.textContent = 'Eintrag ändern';
     loeschen.hidden = false;
 
     if (angekommen) {
-      status.textContent = 'Eingetragen. Bis dann.';
+      status.textContent = 'Eingetragen. Bis auf dem Stückle!';
     } else if (liveEnabled()) {
-      status.textContent =
-        'Gerade nicht erreichbar — dein Eintrag ist gespeichert. Schick ihn zur Sicherheit kurz in die Gruppe.';
+      senden.textContent = 'Erneut senden';
+      status.textContent = 'Noch keine Bestätigung von der Orga. Deine Eingaben bleiben auf diesem Gerät. Bitte versuche es erneut.';
     } else {
       status.textContent = 'Eingetragen — bisher nur auf diesem Gerät.';
     }
@@ -149,12 +170,22 @@ export function initRsvp({ form, zaehler, aufteilung, ticketWahl, name, notiz, s
   });
 
   loeschen.addEventListener('click', async () => {
-    await deleteRsvp();
+    sperren(true);
+    status.textContent = 'Zusage wird zurückgezogen …';
+    const geloescht = await deleteRsvp();
+    sperren(false);
+    if (!geloescht) {
+      status.textContent = 'Löschen nicht bestätigt. Bitte versuche es erneut oder melde dich bei der Orga.';
+      return;
+    }
+    name.removeAttribute('aria-invalid');
+    name.removeAttribute('aria-describedby');
     form.reset();
     waehleTicket(TICKETS[0].key);
     senden.textContent = 'Ich bin dabei';
     loeschen.hidden = true;
     status.textContent = 'Eintrag gelöscht.';
+    name.focus({ preventScroll: true });
     hole();
   });
 

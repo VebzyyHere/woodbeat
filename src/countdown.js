@@ -34,50 +34,46 @@ export function tminus(now = Date.now()) {
 
 const zwei = (n) => String(n).padStart(2, '0');
 
-/** Unterzeile unter den vier Ziffern + Kurztext für die Navigation. */
-function texte(now) {
-  const t = tminus(now);
-  switch (phase(now)) {
-    case 'offen':
-      return { label: 'bis zur Verkündung', kurz: `Datum in ${t.tage} T` };
-    case 'verkuendet':
-      return { label: 'Das Datum kommt in den nächsten Tagen', kurz: 'Datum gleich' };
-    case 'vor':
-      return { label: 'bis zum ersten Kick', kurz: `T−${t.tage}` };
-    case 'live':
-      return { label: 'Wir sind mittendrin', kurz: 'Jetzt' };
-    default:
-      return { label: 'Das war’s. Bis nächstes Jahr', kurz: 'Vorbei' };
-  }
-}
+const beschriftung = {
+  offen: 'bis zur Verkündung',
+  vor: 'bis zum ersten Kick',
+  verkuendet: 'Termin folgt in der Gruppe',
+  live: 'Wir sind mittendrin!',
+  nach: 'Bis nächstes Jahr!',
+};
 
-/**
- * @param {{tage, std, min, sek, label}|null} gross  die vier Ziffernfelder + Unterzeile
- * @param {HTMLElement|null} klein  Kurzanzeige in der Navigation
- */
-export function initCountdown(gross, klein) {
-  let timer = 0;
+export function initCountdown(uhr, beiWechsel) {
+  const felder = ['tage', 'std', 'min', 'sek'].map((key) => [key, uhr.querySelector(`#uhr-${key}`)]);
+  let stand;
+  let timer;
 
   function tick() {
     const now = Date.now();
-    const t = tminus(now);
-    const x = texte(now);
-    if (gross) {
-      gross.tage.textContent = String(t.tage);
-      gross.std.textContent = zwei(t.std);
-      gross.min.textContent = zwei(t.min);
-      gross.sek.textContent = zwei(t.sek);
-      gross.label.textContent = x.label;
+    const aktuell = phase(now);
+    const zaehlt = aktuell === 'offen' || aktuell === 'vor';
+    if (stand !== aktuell) {
+      stand = aktuell;
+      uhr.toggleAttribute('data-fertig', !zaehlt);
+      uhr.querySelector('#uhr-label').textContent = beschriftung[stand];
+      beiWechsel(stand);
     }
-    if (klein) klein.textContent = x.kurz;
+    if (zaehlt) {
+      const t = tminus(now);
+      uhr.toggleAttribute('data-dreistellig', t.tage >= 100);
+      for (const [key, feld] of felder) {
+        const wert = key === 'tage' ? String(t.tage) : zwei(t[key]);
+        if (feld.textContent !== wert) feld.textContent = wert;
+      }
+    }
+    // Nur bis zum nächsten sichtbaren Wechsel neu aufwachen.
+    if (document.hidden) return;
+    if (zaehlt) timer = setTimeout(tick, 1000 - now % 1000);
+    else if (stand === 'live') timer = setTimeout(tick, 60_000);
   }
 
-  function starte() {
-    clearInterval(timer);
-    tick();
-    if (!document.hidden) timer = setInterval(tick, 1000);
-  }
-
-  document.addEventListener('visibilitychange', starte);
-  starte();
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(timer);
+    if (!document.hidden) tick();
+  });
+  tick();
 }
