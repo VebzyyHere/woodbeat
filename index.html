@@ -32,6 +32,7 @@
       <li><a href="#abstimmen">Abstimmen</a></li>
       <li><a href="#tickets">Tickets</a></li>
       <li><a href="#praktisch">Infos</a></li>
+      <li><a href="#crew">Mithelfen</a></li>
       <li class="mobil"><a href="#packliste">Packliste</a></li>
       <li class="mobil"><a href="#fragen">Fragen</a></li>
     </ul>
@@ -69,7 +70,8 @@
     <a class="hero__scroll" href="#datum" aria-label="Weiter zum Festival">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2v19M4 13l8 8 8-8"/></svg>
     </a>
-    <svg class="sticker" viewBox="0 0 120 120" role="img" aria-label="Friends only – nur für den Freundeskreis">
+    <button class="sticker" id="nacht" aria-pressed="false" aria-label="Friends only – Bühnenlicht umschalten">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
       <defs><path id="kreis" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0"/></defs>
       <circle cx="60" cy="60" r="59" fill="currentColor"/>
       <g fill="var(--nacht)">
@@ -78,6 +80,9 @@
       </g>
       <path d="M37 64Q60 98 83 64M33 66l8-5m38 0 8 5" stroke="var(--nacht)" stroke-width="4" stroke-linecap="round" fill="none"/>
     </svg>
+    </button>
+    <div class="buehne" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p id="zugabe" class="pinsel" role="status"></p>
   </header>
 
   <main id="inhalt">
@@ -85,7 +90,8 @@
       <div class="datum__kopf raster">
         <div>
           <h2 class="titel disp dehnen" id="datum-titel">Zurück aufs<br/><em>Stückle.</em></h2>
-          <p class="text">Was mit einer Schnapsidee unter Freunden anfing, ist jetzt unser eigenes kleines Festival. Freitags schleppen wir zusammen die Boxen in den Garten. Abends legen wir füreinander auf.</p>
+          <p class="text">2021 hatten wir eine Schnapsidee. Heute quetschen wir eine Bühne, Licht, Nebel und ordentlich Bass auf sechs bis acht Meter Gartenbreite. Zum Glück geht’s nach hinten noch ein paar hundert Meter weiter.</p>
+          <p class="text">Übers Wochenende kommen 60 bis 80 Freundinnen und Freunde zusammen. Freitags schleppen wir gemeinsam die Boxen. Abends legen wir füreinander auf.</p>
           <p class="text" id="motto"></p>
           <p class="text" id="datum-intro"></p>
         </div>
@@ -171,7 +177,7 @@
       <nav class="spruenge" aria-label="Direkt zu den Infos">
         <a href="#packliste">Packliste</a>
         <a href="#kodex">Unsere Regeln</a>
-        <a href="#crew">Crew</a>
+        <a href="#crew">Mithelfen</a>
         <a href="#fragen">Fragen</a>
       </nav>
       <div class="praktisch raster">
@@ -189,17 +195,34 @@
         </div>
       </div>
 
-      <div class="camp"><img src="/camp.webp" alt="" width="1540" height="770" loading="lazy" /></div>
+      <div class="camp" role="group" aria-label="Am Lagerfeuer">
+        <img src="/camp.webp" alt="Feuerschale, Kühlbox und Zelt unter einer Lichterkette" width="1540" height="770" loading="lazy" />
+        <button type="button" aria-label="Feuerschale" aria-pressed="false" aria-controls="lagertext">+</button>
+        <button type="button" aria-label="Kühlbox" aria-pressed="false" aria-controls="lagertext">+</button>
+        <button type="button" aria-label="Zelt" aria-pressed="false" aria-controls="lagertext">+</button>
+      </div>
+      <div class="lagertext" id="lagertext" aria-live="polite">
+        <p class="pinsel">Nach dem letzten Set …</p>
+        <p>Was liegt da noch im Gras? Tipp dich durchs Camp.</p>
+      </div>
       <div class="kodex" id="kodex">
         <h3 class="untertitel disp">Auf dem Stückle</h3>
         <ol class="kodex__liste" id="kodex-liste"></ol>
       </div>
 
-      <div class="crew auf" id="crew">
-        <h3 class="untertitel disp">Crew</h3>
-        <p class="text">Du kannst eine Schicht übernehmen? Meld dich in der Gruppe.</p>
-        <ul class="crew__liste" id="crew-liste"></ul>
+    </section>
+
+    <section class="sek schichten" id="crew" aria-labelledby="crew-titel">
+      <div class="schichten__kopf">
+        <h2 class="titel disp dehnen" id="crew-titel">Wem gehört<br>der <em>Abbau?</em></h2>
+        <div>
+          <p class="pinsel">Uns allen, leider.</p>
+          <p class="text">Biete deine Hilfe in einem oder mehreren Teams an. Die Orga teilt euch ein. Ob’s geklappt hat, siehst du hier auf diesem Gerät.</p>
+        </div>
       </div>
+      <ul class="teams" id="teams"></ul>
+      <p class="text" id="team-info" role="status"></p>
+      <a class="sprung-link" id="team-link" href="#dabei">Zur Zusage</a>
     </section>
 
     <!-- ================= 07 FRAGEN ================= -->
@@ -217,6 +240,20 @@
       <p class="dabei__zaehler disp" id="rsvp-zaehler" aria-live="polite"></p>
       <p class="mono dabei__aufteilung" id="rsvp-aufteilung"></p>
 
+      <section id="pass" aria-label="Dein WoodBeat-Pass" hidden>
+        <div class="pass__bild">
+          <img src="/woodbeat.svg" alt="WoodBeat" width="1003" height="240">
+          <span class="mono" id="pass-wann"></span>
+        </div>
+        <div class="pass__text">
+          <h3 class="disp" id="pass-name"></h3>
+          <p id="pass-ticket"></p>
+          <p id="pass-beitrag"></p>
+          <p id="pass-crew"></p>
+          <a class="sprung-link" href="#crew">Zu den Teams</a>
+        </div>
+      </section>
+      <p id="einladung" role="status" hidden></p>
       <form class="rsvp" id="rsvp-form" method="post" novalidate>
         <div class="feld">
           <label class="feld__label mono" for="rsvp-name">Dein Name</label>
@@ -245,6 +282,7 @@
           <img src="/woodbeat.svg" alt="" width="1003" height="240" />
         </a>
         <a class="mono fuss__song" id="song-link" target="_blank" rel="noopener" hidden></a>
+        <a class="mono" href="./orga.html">Orga-Login</a>
         <span class="mono fuss__text">Privat · Freundeskreis<br />Bis auf dem Stückle!</span>
         <a class="oben" href="#top" aria-label="Zurück nach oben">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 22V3M4 11l8-8 8 8"/></svg>

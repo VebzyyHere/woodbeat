@@ -7,4 +7,5 @@ import { defineConfig } from 'vite';
 // Weiterleitungs-Stubs in public/ und springen zum passenden Anker.
 export default defineConfig({
   base: process.env.GITHUB_ACTIONS ? '/woodbeat/' : '/',
+  build: { rollupOptions: { input: ['index.html', 'orga.html'] } },
 });

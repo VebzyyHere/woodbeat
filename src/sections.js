@@ -8,7 +8,7 @@
 // ============================================================
 
 import {
-  ANFAHRT, BAR, CREW, FAQ, FESTIVAL, KODEX, LINEUP, LINEUP_HINWEIS,
+  ANFAHRT, BAR, FAQ, FESTIVAL, KODEX, LINEUP, LINEUP_HINWEIS,
   RUECKBLICK, SOUND, SPOTIFY, TICKETS, TICKETS_HINWEIS, TIMETABLE, WUENSCHE,
 } from './data.js';
 import { phase } from './countdown.js';
@@ -348,7 +348,7 @@ export function renderPlaylist(wurzel) {
 
 const ROEMISCH = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
-export function renderKodex(liste, crewListe) {
+export function renderKodex(liste) {
   KODEX.forEach((eintrag, i) => {
     const zeile = el('li', 'regel auf');
     zeile.append(el('span', 'regel__nr mono', ROEMISCH[i] ?? String(i + 1)));
@@ -356,14 +356,6 @@ export function renderKodex(liste, crewListe) {
     zeile.append(el('span', 'regel__text', eintrag.text));
     liste.append(zeile);
   });
-
-  for (const person of CREW) {
-    const zeile = el('li', 'crew__zeile');
-    zeile.append(el('span', 'crew__rolle', person.rolle));
-    const name = person.name.trim();
-    zeile.append(name ? el('span', 'crew__name mono', name) : el('span', 'crew__offen mono', 'Noch offen'));
-    crewListe.append(zeile);
-  }
 }
 
 // ---------- FRAGEN ----------

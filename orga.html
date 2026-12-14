@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#031d1b">
+  <link rel="icon" href="/favicon.svg">
+  <title>WoodBeat · Orga</title>
+</head>
+<body class="orga">
+  <header class="kopf">
+    <a class="nav__marke disp" href="./"><img src="/favicon.svg" width="44" height="40" alt="">WoodBeat</a>
+    <a href="./">Zum Festival</a>
+    <button id="aus" hidden>Abmelden</button>
+  </header>
+  <main>
+    <form method="post" id="login">
+      <h1 class="disp">Orga<span>-Login</span></h1>
+      <p>Hier plant ihr die Teams, gleicht Beiträge ab und ladet eure Leute ein.</p>
+      <label>E-Mail<input type="email" name="email" autocomplete="username" required></label>
+      <label>Passwort<input type="password" name="passwort" autocomplete="current-password" required></label>
+      <button class="knopf knopf--orange">Anmelden</button>
+      <p class="klein">Nur für freigeschaltete Orga-Konten. Dir fehlt der Zugang? Melde dich bei der Person, die WoodBeat verwaltet.</p>
+    </form>
+    <p id="meldung" role="status"></p>
+    <section id="pult" hidden>
+      <div class="leiste">
+        <h1 class="disp">Orga<span> 2027</span></h1>
+        <button id="laden">Aktualisieren</button>
+      </div>
+      <p id="bilanz"></p>
+      <nav id="bereiche" aria-label="Orga-Bereiche">
+        <button data-seite="gaeste">Gäste</button>
+        <button data-seite="teams">Teams</button>
+        <button data-seite="links">Einladungen</button>
+      </nav>
+      <div class="werkzeug" id="filter">
+        <input type="search" id="suche" placeholder="Name suchen" aria-label="Name suchen">
+        <select id="zahlung" aria-label="Beiträge filtern">
+          <option value="alle">Alle Beiträge</option>
+          <option value="offen">Noch offen</option>
+          <option value="ja">Bestätigt</option>
+        </select>
+      </div>
+      <div id="einladen" hidden>
+        <p>Nur für die Zuordnung zur Zusage. Die Festivalseite bleibt frei erreichbar. Jeder Link gilt 90 Tage und lässt sich einmal verknüpfen.</p>
+        <form class="werkzeug" id="linkform" method="post">
+          <input type="text" name="kuerzel" aria-label="Vorname oder Kürzel" placeholder="Vorname oder Kürzel" required maxlength="40" pattern=".*\S.*">
+          <button>Link erstellen</button>
+        </form>
+        <div id="versand" hidden>
+          <h3 id="empfaenger"></h3>
+          <label>Jetzt kopieren, der Link wird nur einmal angezeigt.
+            <input id="url" readonly>
+          </label>
+          <button id="kopieren">Link kopieren</button>
+          <button id="teilen">Einladung teilen</button>
+        </div>
+      </div>
+      <div id="liste"></div>
+    </section>
+  </main>
+  <script type="module" src="/src/orga.js"></script>
+</body>
+</html>

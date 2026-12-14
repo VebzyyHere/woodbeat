@@ -1,0 +1,82 @@
+/* Der Aufkleber schaltet die Scheinwerfer an. */
+button.sticker {background:transparent; border:0; padding:0; border-radius:50%; transition:rotate .35s;}
+.sticker svg {display:block;width:100%;}
+.sticker:hover {rotate:-8deg;}
+.sticker[aria-pressed=true] {rotate:-22deg;color:var(--creme);}
+.buehne {position:absolute;inset:0;mix-blend-mode:screen;pointer-events:none;opacity:0;transition:opacity .7s;overflow:hidden;}
+.zugabe .buehne {opacity:1;}
+.buehne i {position:absolute;bottom:21%;left:50%;width:17%;margin-left:-8.5%;height:72%;
+  background:linear-gradient(transparent,#f0903422 46%,#ffc7609c);
+  transform-origin:50% 100%;clip-path:polygon(0 0,100% 0,51% 100%,49% 100%);rotate:var(--richtung);}
+.buehne i:nth-child(1){--richtung:-55deg}
+.buehne i:nth-child(2){--richtung:30deg}
+.buehne i:nth-child(3){--richtung:-30deg}
+.buehne i:nth-child(4){--richtung:55deg}
+.buehne i:nth-child(even){background:linear-gradient(transparent,#56f5da22 46%,#8bfdddac);}
+#zugabe {display:none;position:absolute;left:50%;bottom:calc(var(--boden) + clamp(82px,8vw,156px));translate:-50% 0;
+  font-size:clamp(23px,2.4vw,36px);white-space:nowrap;rotate:-4deg;text-shadow:0 2px 6px var(--nacht),0 0 18px var(--nacht);}
+.zugabe #zugabe {display:block;}
+@media (prefers-reduced-motion:no-preference) {
+  .zugabe .buehne i {animation:schwenken 4.8s ease-in-out infinite alternate;}
+  .zugabe .buehne i:nth-child(2n) {animation-direction:alternate-reverse;animation-duration:6.4s;}
+  @keyframes schwenken {from{rotate:var(--richtung)}to{rotate:calc(var(--richtung) * -.5)}}
+}
+@media (max-aspect-ratio:4/5) {.buehne i{bottom:26%;width:40%;margin-left:-20%;}}
+@media (min-width:1000px) and (max-width:1160px){.nav__links {gap:16px;}.nav__links a {font-size:16px;}}
+
+.schichten {background:var(--nacht-2);}
+.schichten__kopf {display:flex;flex-wrap:wrap;gap:32px;align-items:end;justify-content:space-between;}
+.schichten__kopf .pinsel {color:var(--orange);rotate:-3deg;margin-bottom:20px;}
+.teams {margin:clamp(36px,6vw,88px) 0 24px;border-top:1px solid var(--linie);}
+.teams li {display:grid;grid-template-columns:1fr 1.4fr .54fr auto;align-items:center;
+  gap:20px;padding:26px 0;border-bottom:1px solid var(--linie);}
+.teams h3 {font-size:clamp(26px,3vw,52px);}
+.teams p {max-width:385px;}
+.teams .mono,.schichten .sprung-link {color:var(--orange);}
+.teams button {min-width:170px;}
+.teams button:disabled {cursor:default;}
+#team-info {font-weight:600;}
+#pass {width:min(100%,560px);margin-top:12px;overflow:hidden;text-align:left;border-radius:22px;
+  background:var(--nacht);color:var(--creme);}
+.pass__bild {background:linear-gradient(90deg,#031d1bea,transparent 90%),url('/stueckle.webp') center 84%/cover;
+  min-height:158px;display:grid;align-content:center;justify-items:start;gap:12px;
+  padding:24px;border-bottom:2px dashed var(--orange);}
+.pass__bild img {width:min(240px,72%);height:auto;}
+.pass__text {padding:24px;display:grid;gap:6px;overflow-wrap:anywhere;}
+.pass__text h3 {color:var(--orange);font-size:clamp(32px,6vw,54px);}
+.pass__text .sprung-link {color:var(--orange);width:fit-content;}
+.pass__text .sprung-link:focus-visible {outline-color:var(--orange);}
+#einladung {max-width:490px;}
+#einladung button {display:block;margin:12px auto;}
+@media (max-width:920px) {
+  .teams li {grid-template-columns:1fr auto;gap:12px;}
+  .teams p {grid-column:1/-1;grid-row:2;}
+  .teams .mono {text-align:right;}
+  .teams button {grid-column:1/-1;justify-self:start;margin-top:4px;}
+}
+@media (max-width:420px) {
+  .teams h3 {font-size:24px;}
+  .teams .mono {font-size:9px;}
+}
+
+.stand-laden {background:none; border:none; font-size:16px; text-decoration:underline;
+  text-underline-offset:4px; padding:10px 0; min-height:44px; margin-left:20px;}
+.camp {position:relative;}
+.camp button {position:absolute;left:25%;top:68%;translate:-50% -50%;width:48px;height:48px;
+  padding:0;background:var(--nacht);color:var(--creme);border-radius:50%;border:2px solid;
+  font:500 32px/1 var(--text);box-shadow:0 0 0 7px #031d1b55;}
+.camp button:nth-of-type(2) {top:78%;left:47%;}
+.camp button:nth-of-type(3) {top:45%;left:82%;}
+.camp button:hover,.camp button[aria-pressed=true] {background:var(--orange);color:var(--nacht);}
+.lagertext {display:flex;align-items:center;justify-content:space-between;gap:26px;
+  padding:32px 0;border-bottom:1px solid var(--linie);}
+.lagertext .pinsel {color:var(--orange);rotate:-2deg;}
+.lagertext p:last-child {width:min(50%,540px);}
+@media (max-width:760px) {
+  .camp {height:66vw; min-height:0;}
+  .camp button {left:16%;width:44px;height:44px;}
+  .camp button:nth-of-type(3) {left:88%;}
+  .lagertext {display:grid;gap:14px;}
+  .lagertext p:last-child {width:100%;min-height:6em;}
+}
+@media (max-width:355px) {.stand-laden {display:block;margin-left:0;}}

@@ -572,16 +572,6 @@ button { cursor: pointer; }
 .regel:hover .regel__titel { color: var(--orange); }
 .regel__text { font-size: 18px; max-width: 520px; }
 
-.crew { margin-top: clamp(80px, 10vw, 120px); }
-.crew .untertitel { margin-bottom: 20px; }
-.crew__liste { display: flex; flex-wrap: wrap; gap: 10px; }
-.crew__zeile {
-  display: flex; flex-wrap:wrap; align-items: center; justify-content:space-between; width:100%; border-bottom:1px solid var(--linie); padding:12px 0; min-height: 48px;
-}
-.crew__rolle { font-weight: 600; }
-.crew__offen {color:var(--orange);}
-.crew__name { color: var(--orange); }
-
 @media (min-width: 800px) {
   .praktisch.raster { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
   .anfahrt { grid-column: 1 / span 5; }
@@ -623,7 +613,6 @@ button { cursor: pointer; }
 }
 .dabei__titel { font-size: clamp(56px, 10vw, 180px); }
 .dabei__zaehler { font-size: clamp(28px, 4vw, 44px); }
-.dabei__zaehler[data-voll]::after { content: ' — voll!'; }
 .dabei__aufteilung { max-width: 520px; }
 
 .rsvp {

@@ -246,7 +246,7 @@ export const TICKETS = [
 ];
 
 export const TICKETS_HINWEIS =
-  'Beitrag bitte vorab überweisen — Details kommen in der Gruppe. Wenn du knapp bei Kasse bist, melde dich. Wir finden eine Lösung.';
+  'Den Link zum PayPal-Pool bekommt ihr direkt von der Orga. Wir gleichen eure Beiträge von Hand ab. Wenn du knapp bei Kasse bist, melde dich. Wir finden eine Lösung.';
 
 export const BAR = [
   {
@@ -279,9 +279,8 @@ export const BAR = [
 // ============================================================
 
 export const RSVP = {
-  ziel: 60,
   hinweis:
-    'Öffentlich steht hier nur die Zahl. Deinen Namen sieht niemand außer der Orga — und du kannst ihn jederzeit wieder löschen.',
+    'Öffentlich zeigen wir nur die Anzahl. Die Orga sieht deine Angaben und Helferwünsche. Auf diesem Gerät bleibt deine Zusage gespeichert, bis du sie löschst.',
 };
 
 // ============================================================
@@ -337,13 +336,12 @@ export const KODEX = [
   { regel: 'Passt aufeinander auf', text: 'Wer zu viel hat, wird begleitet — nicht ausgelacht.' },
 ];
 
-export const CREW = [
-  { rolle: 'Orga & Gelände', name: '' },
-  { rolle: 'Sound & Technik', name: '' },
-  { rolle: 'Küche & Grill', name: '' },
-  { rolle: 'Bar', name: '' },
-  { rolle: 'Aufbau & Abbau', name: '' },
-];
+export const TEAMS = {
+  aufbau: ['Aufbau', 'Zelte, Kabel und die eine Lichterkette, die gestern noch ging.'],
+  bar: ['Bar & Getränke', 'Kühlanhänger einräumen, Becher füllen, Wasser nachlegen.'],
+  essen: ['Küche & Grill', 'Schnippeln, grillen und am nächsten Morgen Kaffee retten.'],
+  abbau: ['Abbau', 'Pfand einsammeln, Bühne abbauen, die Wiese wiederfinden.'],
+};
 
 // ============================================================
 // KLEINGEDRUCKTES
@@ -351,8 +349,16 @@ export const CREW = [
 
 export const FAQ = [
   {
+    q: 'Wann ist Nachtruhe?',
+    a: 'Sobald der letzte DJ seinen USB-Stick wiedergefunden hat. Ab 1 Uhr drehen wir den Bass den Nachbarn zuliebe runter.',
+  },
+  {
+    q: 'Gibt es einen Dresscode?',
+    a: 'Kleidung wird grundsätzlich begrüßt. Und feste Schuhe. Die Wiese kennt keine Gnade.',
+  },
+  {
     q: 'Kann ich jemanden mitbringen?',
-    a: 'Grundsätzlich ja, aber bitte vorher kurz abklären — wir planen Essen und Platz pro Kopf.',
+    a: 'Frag zuerst die Orga. Wir wollen neue Leute persönlich kennenlernen. Lass den Link und den Standort bitte im Freundeskreis.',
   },
   {
     q: 'Gibt es Strom und Duschen?',
@@ -360,7 +366,7 @@ export const FAQ = [
   },
   {
     q: 'Was passiert bei Regen?',
-    a: 'Wir bauen überdachte Bereiche auf. Das Festival findet statt. Gummistiefel einpacken.',
+    a: 'Wir werden nass. Zum Glück bauen wir überdachte Bereiche auf. Das Festival findet statt. Gummistiefel einpacken.',
   },
   {
     q: 'Sind Hunde erlaubt?',

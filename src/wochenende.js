@@ -1,0 +1,208 @@
+import { FESTIVAL, TEAMS, TICKETS } from './data.js';
+import { eigeneZusage, getVoterId } from './live.js';
+import { anfrage } from './team-api.js';
+
+const $ = id => document.getElementById(id);
+const entscheidung = { offen: 'Angefragt', ja: 'Bestätigt', nein: 'Abgelehnt' };
+
+export function initPass() {
+  const pass = $('pass');
+  const info = $('team-info');
+  const form = $('rsvp-form');
+  const liste = $('teams');
+  const einladung = $('einladung');
+  const codeKey = 'woodbeat-einladung';
+  let code = location.hash.match(/^#einladung=([0-9a-f-]{36})$/i)?.[1];
+  if (code) history.replaceState(null, '', location.pathname + location.search);
+  try {
+    if (code) sessionStorage.setItem(codeKey, code);
+    else code = sessionStorage.getItem(codeKey);
+  } catch { /* Bei gesperrtem Speicher nur in diesem Tab nutzen. */ }
+  let stand;
+  let lauf = 0;
+  let hinweis = '';
+  let schreibt = false;
+  const zeilen = new Map();
+
+  for (const [team, [titel, text]] of Object.entries(TEAMS)) {
+    const li = document.createElement('li');
+    const name = document.createElement('h3');
+    name.className = 'disp';
+    name.textContent = titel;
+    const beschreibung = document.createElement('p');
+    beschreibung.textContent = text;
+    const status = document.createElement('span');
+    status.className = 'mono';
+    const knopf = document.createElement('button');
+    knopf.className = 'knopf knopf--rand';
+    knopf.dataset.team = team;
+    knopf.addEventListener('click', () => {
+      if (!stand) return laden();
+      if (!stand.dabei) {
+        location.hash = 'dabei';
+        $('rsvp-name').focus({ preventScroll: true });
+        return;
+      }
+      const jetzt = stand.wunsch[team];
+      if (jetzt === 'ja' && !confirm('Deine bestätigte Hilfe für ' + titel + ' zurückziehen?')) return;
+      laden(jetzt ? 'zurueck' : 'helfen', team);
+    });
+    li.append(name, beschreibung, status, knopf);
+    liste.append(li);
+    zeilen.set(team, { knopf, status });
+  }
+
+  function zeichne() {
+    const ich = eigeneZusage();
+    const dabei = !!ich && !ich.ausstehend && stand?.dabei;
+    for (const [team, { knopf, status }] of zeilen) {
+      const wunsch = stand?.wunsch[team];
+      const voll = stand && !stand.teams[team];
+      status.textContent = entscheidung[wunsch] || (stand ? (voll ? 'Besetzt' : 'Offen') : '');
+      knopf.textContent = !stand ? 'Neu laden' : wunsch ? 'Zurückziehen' : voll ? 'Team voll'
+        : dabei ? 'Hilfe anbieten' : 'Erst zusagen';
+      knopf.setAttribute('aria-label', knopf.textContent + ' · ' + TEAMS[team][0]);
+      knopf.disabled = schreibt || (voll && !wunsch);
+      knopf.classList.toggle('knopf--orange', !!dabei && !voll && !wunsch);
+      knopf.classList.toggle('knopf--rand', !dabei || !!voll || !!wunsch);
+    }
+    $('team-link').textContent = dabei ? 'Zu meinem Pass' : 'Zur Zusage';
+    info.textContent = hinweis;
+    pass.hidden = !dabei;
+    if (dabei) {
+      $('pass-name').textContent = ich.name;
+      $('pass-wann').textContent = FESTIVAL.datumBekannt ? FESTIVAL.datumKurz : FESTIVAL.saison;
+      const ticket = TICKETS.find(t => t.key === ich.ticket);
+      $('pass-ticket').textContent = ticket.name + ' · ' + ticket.preis;
+      $('pass-beitrag').textContent = stand.bezahlt ? 'Beitrag bestätigt ✓' :
+        'Beitrag noch nicht bestätigt. Den PayPal-Pool schickt dir die Orga privat.';
+      $('pass-crew').textContent = Object.entries(stand.wunsch)
+        .map(([team, wert]) => TEAMS[team][0] + ' · ' + entscheidung[wert]).join(' / ');
+    }
+    einladung.replaceChildren();
+    einladung.hidden = !code && !stand?.verbunden;
+    if (stand?.verbunden) {
+      einladung.textContent = 'Deine Zusage ist mit einer persönlichen Einladung verbunden.';
+      code = null;
+      try { sessionStorage.removeItem(codeKey); } catch { /* optional */ }
+    } else if (code) {
+      einladung.textContent = dabei
+        ? 'Möchtest du der Orga deine Zusage unter dieser Einladung anzeigen?'
+        : 'Du hast eine persönliche Einladung. Nach der Zusage kannst du sie hier verknüpfen.';
+      if (dabei) {
+        const verknuepfen = document.createElement('button');
+        verknuepfen.className = 'knopf knopf--dunkel';
+        verknuepfen.textContent = 'Einladung verknüpfen';
+        verknuepfen.disabled = schreibt;
+        verknuepfen.onclick = () => laden('einloesen');
+        einladung.append(verknuepfen);
+      }
+    }
+  }
+
+  async function laden(aktion = 'stand', bereich = null) {
+    if (schreibt && aktion === 'stand') return;
+    const nr = ++lauf;
+    schreibt = aktion !== 'stand';
+    const ich = eigeneZusage();
+    if (schreibt) {
+      hinweis = 'Wird gespeichert …';
+      zeichne();
+    }
+    try {
+      const daten = await anfrage('/rest/v1/rpc/wb_gast', {
+        geraet: ich && !ich.ausstehend ? getVoterId() : null, aktion, bereich,
+        code: aktion === 'einloesen' ? code : null,
+      });
+      if (nr !== lauf) return;
+      if (!daten?.teams) throw new Error();
+      stand = daten;
+      hinweis = aktion === 'helfen' ? 'Danke! Deine Anfrage liegt jetzt bei der Orga.'
+        : aktion === 'zurueck' ? 'Dein Wunsch wurde zurückgezogen.' : '';
+    } catch (e) {
+      if (nr !== lauf) return;
+      if (aktion === 'einloesen') {
+        schreibt = false;
+        zeichne();
+        einladung.prepend(e.status === 400 ? 'Link ungültig, abgelaufen oder schon benutzt. ' : 'Verbindung fehlgeschlagen. ');
+        return;
+      }
+      stand = null;
+      hinweis = 'Stand gerade unbekannt. Bitte lade die Teams neu.';
+    }
+    schreibt = false;
+    zeichne();
+  }
+  form.addEventListener('zusage', () => {
+    stand = null;
+    schreibt = false;
+    zeichne();
+    laden().then(() => {
+      if (!pass.hidden && document.activeElement !== $('rsvp-name')) {
+        pass.scrollIntoView({ block: 'center' });
+      }
+    });
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) laden(); });
+  addEventListener('online', () => laden());
+  addEventListener('hashchange', () => {
+    if (['#crew','#dabei'].includes(location.hash)) laden();
+  });
+  const aktualisieren = document.createElement('button');
+  aktualisieren.className = 'stand-laden';
+  aktualisieren.textContent = 'Stand aktualisieren';
+  aktualisieren.onclick = async () => {
+    aktualisieren.disabled = true;
+    await laden();
+    aktualisieren.disabled = false;
+    if (stand) info.textContent = 'Stand aktualisiert.';
+  };
+  $('team-link').after(aktualisieren);
+  if (code) {
+    $('hero-wann').textContent = 'Du bist eingeladen';
+    $('hero-wann').href = '#dabei';
+  }
+  for (const { knopf } of zeilen.values()) {
+    knopf.textContent = 'Lädt …';
+    knopf.disabled = true;
+  }
+  laden();
+}
+
+export function initLicht() {
+  const geschichten = [
+    ['Nur noch fünf Minuten.', 'Der Klassiker am Lagerfeuer. Wer zuletzt geht, löscht die Glut. Feuer bleibt in der Schale.'],
+    ['Wer hat mein Wasser?', 'Am besten den eigenen Namen auf die Flasche schreiben. Am zweiten Tag sehen alle Kühlboxen gleich aus.'],
+    ['Die Suite mit Waldblick.', 'Schlafsack, Isomatte und Ohrstöpsel einpacken. Der Reißverschluss vom Nachbarzelt spielt um sechs sein erstes Set.'],
+  ];
+  const punkte = document.querySelectorAll('.camp button');
+  punkte.forEach((punkt, i) => {
+    punkt.onclick = () => {
+      const an = punkt.getAttribute('aria-pressed') !== 'true';
+      for (const p of punkte) {
+        p.setAttribute('aria-pressed', String(p === punkt && an));
+        p.textContent = p === punkt && an ? '−' : '+';
+      }
+      const [titel, text] = an ? geschichten[i] : ['Nach dem letzten Set …', 'Was liegt da noch im Gras? Tipp dich durchs Camp.'];
+      $('lagertext').firstElementChild.textContent = titel;
+      $('lagertext').lastElementChild.textContent = text;
+    };
+  });
+
+  const knopf = $('nacht');
+  const hero = $('top');
+  let klicks = 0;
+  let zeit;
+  function licht(an) {
+    hero.classList.toggle('zugabe', an);
+    knopf.setAttribute('aria-pressed', String(an));
+    $('zugabe').textContent = an ? 'Vernunft hat Feierabend.' : '';
+  }
+  knopf.onclick = () => licht(!hero.classList.contains('zugabe'));
+  document.querySelector('.hero__wort').onclick = () => {
+    clearTimeout(zeit);
+    if (++klicks === 5) { knopf.click(); klicks = 0; }
+    zeit = setTimeout(() => klicks = 0, 1800);
+  };
+  addEventListener('keydown', e => { if (e.key === 'Escape') licht(false); });
+}

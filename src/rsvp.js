@@ -8,7 +8,7 @@
 // sichtbaren Gästeliste.
 // ============================================================
 
-import { RSVP, TICKETS } from './data.js';
+import { TICKETS } from './data.js';
 import { deleteRsvp, eigeneZusage, fetchRsvpCount, liveEnabled, saveRsvp } from './live.js';
 import { puls } from './register.js';
 
@@ -26,7 +26,6 @@ function zeichneZaehler(zaehlerEl, aufteilungEl) {
 
   if (stand.lokal && liveEnabled()) {
     zaehlerEl.textContent = 'Zahl der Zusagen gerade unbekannt';
-    zaehlerEl.removeAttribute('data-voll');
     aufteilungEl.textContent = 'Wir versuchen es wieder, sobald die Verbindung steht.';
     return;
   }
@@ -36,7 +35,6 @@ function zeichneZaehler(zaehlerEl, aufteilungEl) {
   } else {
     zaehlerEl.textContent = `${n} ${n === 1 ? 'ist' : 'sind'} dabei`;
   }
-  zaehlerEl.toggleAttribute('data-voll', n >= RSVP.ziel);
 
   const teile = Object.entries(stand.nach)
     .filter(([, anzahl]) => anzahl > 0)
@@ -46,9 +44,7 @@ function zeichneZaehler(zaehlerEl, aufteilungEl) {
     aufteilungEl.textContent =
       'Gezählt wird bisher nur auf diesem Gerät — die gemeinsame Zählung kommt, sobald die Datenbank steht.';
   } else {
-    aufteilungEl.textContent = teile.length
-      ? `${teile.join(' · ')} · Platz für ${RSVP.ziel}`
-      : `Platz für ${RSVP.ziel}`;
+    aufteilungEl.textContent = teile.length ? teile.join(' · ') : 'Nur für unseren Freundeskreis';
   }
 }
 
@@ -166,6 +162,7 @@ export function initRsvp({ form, zaehler, aufteilung, ticketWahl, name, notiz, s
     } else {
       status.textContent = 'Eingetragen — bisher nur auf diesem Gerät.';
     }
+    form.dispatchEvent(new Event('zusage'));
     hole();
   });
 
@@ -185,6 +182,7 @@ export function initRsvp({ form, zaehler, aufteilung, ticketWahl, name, notiz, s
     senden.textContent = 'Ich bin dabei';
     loeschen.hidden = true;
     status.textContent = 'Eintrag gelöscht.';
+    form.dispatchEvent(new Event('zusage'));
     name.focus({ preventScroll: true });
     hole();
   });

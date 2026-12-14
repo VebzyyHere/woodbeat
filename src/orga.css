@@ -1,0 +1,44 @@
+.orga {min-height:100svh; padding:0 var(--rand) 80px; font-variant-numeric:tabular-nums;}
+.orga .kopf,.orga main {max-width:1080px;margin:auto;}
+.kopf,.leiste,.werkzeug,#bereiche,.orga article {display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.kopf {padding:20px 0;border-bottom:1px solid var(--linie);}
+.kopf a {text-decoration:none;font-size:16px;}
+.kopf a:hover {color:var(--orange);}
+.kopf .nav__marke {font-size:26px;margin-right:auto;}
+.orga main {padding-top:clamp(36px,6vw,80px);}
+.orga h1 {font-size:clamp(46px,6vw,78px);}
+.orga h1 span,.orga #meldung {color:var(--orange);}
+.orga #meldung:not(:empty) {padding:12px 0;text-align:center;}
+.orga #login {max-width:440px;margin:auto;display:grid;gap:22px;}
+.orga label {display:grid;gap:6px;font-weight:600;min-width:0;}
+.orga input,.orga select {min-width:0;max-width:100%;border-radius:10px;background:var(--nacht-2);
+  padding:12px 14px;font:inherit;color:inherit;border:1px solid #fff1d288;}
+.orga input::placeholder {color:#fff1d2c9;}
+.orga .klein {color:#fff1d2cf;font-size:16px;}
+.orga button:not(.knopf) {border:1px solid currentColor;border-radius:28px;background:transparent;
+  padding:9px 18px;font-size:16px;font-weight:600;min-height:44px;}
+.orga button:not(.knopf):hover {color:var(--orange);}
+.orga #bereiche button[aria-pressed=true] {background:var(--orange);color:var(--nacht);border-color:var(--orange);}
+.orga #bereiche {margin:36px 0 24px;gap:8px;}
+.orga #bilanz {margin-top:12px;}
+.orga .werkzeug {margin:24px 0;}
+.orga .werkzeug input {flex:1 1 235px;}
+.orga #einladen p {max-width:64ch;}
+.orga #versand {padding-bottom:20px;}
+.orga #versand button {margin:12px 10px 0 0;}
+.orga article {padding:18px 0;border-top:1px solid var(--linie);}
+.orga article div {flex:1 1 230px;overflow-wrap:anywhere;}
+.orga h3 {font-weight:650;font-size:22px;}
+.orga article p {font-size:16px;}
+.orga #liste>p {padding:20px 0;}
+.orga .teamkopf {margin-top:24px;border-top:2px solid;color:var(--orange);}
+.orga .teamkopf h3 {font:32px var(--disp);text-transform:uppercase;}
+.leiste {justify-content:space-between;}
+@media(max-width:600px){
+  .orga article div {flex-basis:100%;}
+  .orga button:not(.knopf) {padding:9px 12px;font-size:15px;}
+  .orga .kopf .nav__marke {font-size:20px;}
+  .orga #bereiche {gap:4px;}
+}
+
+#empfaenger {overflow-wrap:anywhere; color:var(--orange); margin-bottom:8px;}

@@ -3,6 +3,8 @@ import '@fontsource/caveat-brush/latin-400.css';
 import '@fontsource-variable/familjen-grotesk/wght.css';
 import '@fontsource-variable/martian-mono/standard.css';
 import './style.css';
+import './wochenende.css';
+import { initPass, initLicht } from './wochenende.js';
 
 import { initDj } from './dj.js';
 import { FESTIVAL, HINTERGRUND, RSVP } from './data.js';
@@ -67,7 +69,7 @@ renderBar($('#bar-liste'));
 renderRueckblick($('#rueckblick-titel'), $('#rueckblick-geist'), $('#rueckblick-text'), $('#rueckblick-bilder'));
 renderLageplan($('#lageplan-ort'), $('#lageplan-hinweise'));
 renderMitbringen($('#pack-liste'), $('#pack-stand'));
-renderKodex($('#kodex-liste'), $('#crew-liste'));
+renderKodex($('#kodex-liste'));
 renderFaq($('#faq-liste'));
 
 $('#rsvp-hinweis').textContent = RSVP.hinweis;
@@ -83,6 +85,8 @@ const waehleTicket = initRsvp({
   status: $('#rsvp-status'),
 });
 ticketKnoepfeVerbinden(waehleTicket);
+initPass();
+initLicht();
 
 initAudio($('#ton'), $('#ton-label'), HINTERGRUND.soundcloud);
 // Verhindert zwei gleichzeitig laufende Tonquellen beim Wechsel zur Playlist.
