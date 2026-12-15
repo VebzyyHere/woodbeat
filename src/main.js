@@ -37,7 +37,7 @@ function start() {
   $('#hero-wann').textContent = datumSteht ? FESTIVAL.datumKurz : FESTIVAL.saison;
   $('#motto').textContent = FESTIVAL.jahresmotto
     ? `Unser Motto für ${FESTIVAL.jahr} ist „${FESTIVAL.jahresmotto}“.`
-    : `Das Motto für ${FESTIVAL.jahr} ist noch offen. Unter „Abstimmen“ könnt ihr eigene Mottos vorschlagen und euren Favoriten wählen.`;
+    : `Das Motto für ${FESTIVAL.jahr} ist noch offen. Unter „Abstimmen“ könnt ihr eigene Mottos vorschlagen und eure Favoriten wählen.`;
   function zeigeTermin(stand) {
     const offen = stand === 'offen';
     const texte = {

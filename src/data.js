@@ -74,6 +74,17 @@ export const SOUND = {
 // und darf NIE geändert werden — `label` jederzeit.
 // ============================================================
 
+// Der Freitag bleibt der Schlüssel der früheren Terminwahl, unabhängig von der Zeitzone.
+function wochenenden() {
+  const format = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return Array.from({ length: 13 }, (_, i) => {
+    const fr = new Date(Date.UTC(2027, 5, 4 + 7 * i));
+    const so = new Date(Date.UTC(2027, 5, 6 + 7 * i));
+    const start = fr.getUTCMonth() === so.getUTCMonth() ? fr.getUTCDate() + '.' : format.format(fr);
+    return { key: fr.toISOString().slice(0, 10), label: start + ' – ' + format.format(so) };
+  });
+}
+
 export const UMFRAGEN = [
   {
     id: 'sound',
@@ -92,7 +103,8 @@ export const UMFRAGEN = [
       { key: 'goa', label: 'Psytrance' },
     ],
   },
-  { id: 'motto', frage: 'Welches Motto wollt ihr für 2027?', multi: false, options: [] },
+  { id: 'motto', frage: 'Welche Mottos gefallen dir für 2027?', multi: true, options: [] },
+  { id: 'termin', frage: 'An welchen Wochenenden 2027 kannst du?', multi: true, options: wochenenden() },
 ];
 
 export const UMFRAGEN_SHARE ='So steht die Abstimmung für WoodBeat 2027 🌲';
@@ -319,6 +331,6 @@ export const FAQ = [
   },
   {
     q: 'Wie werden die Umfragen ausgezählt?',
-    a: 'Bei der Musik kannst du mehrere Richtungen wählen, beim Motto einen Favoriten pro Gerät. Die Zahlen auf dieser Seite sind die echten Stimmen aller Gäste, nicht nur deine. Wer seine Meinung ändert, tippt einfach die andere Antwort an — die alte Stimme wird ersetzt, nicht addiert.',
+    a: 'Du kannst bei jeder Frage mehrere Antworten ankreuzen. Jedes Gerät zählt je Antwort einmal. Die Prozentzahl zeigt, wie viele der Teilnehmenden diese Antwort gewählt haben. Darum können alle Antworten zusammen mehr als 100 % ergeben. Tippe erneut, um ein Häkchen zu entfernen.',
   },
 ];

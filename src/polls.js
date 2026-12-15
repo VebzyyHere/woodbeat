@@ -1,5 +1,5 @@
 import { mottoFormular, mottosLaden } from './mottos.js';
-import { UMFRAGEN, UMFRAGEN_SHARE } from './data.js';
+import { FESTIVAL, UMFRAGEN, UMFRAGEN_SHARE } from './data.js';
 import {
   ausstehend, castVote, eigeneWahl, fetchResults, flushOutbox,
   liveEnabled, outboxOffen, toPercent,
@@ -16,6 +16,7 @@ const laufend = new Map();
 let ticker = 0;
 const sichtbare = new Set();
 
+const aktiveUmfragen = () => UMFRAGEN.filter(p => p.id !== 'termin' || !FESTIVAL.datumBekannt);
 const motto = UMFRAGEN.find(p => p.id === 'motto');
 let mottoFehler = false;
 
@@ -35,7 +36,7 @@ function fussText(poll, hatGewaehlt) {
     return `Noch nicht abgestimmt · ${voters} ${voters === 1 ? 'hat' : 'haben'} schon`;
   }
   if (lokal) return 'Gezählt wird bisher nur auf diesem Gerät — die gemeinsame Auszählung kommt, sobald die Datenbank steht';
-  return `${voters} ${voters === 1 ? 'Stimme' : 'Stimmen'} · Stand ${uhrzeit()}`;
+  return `${voters} ${voters === 1 ? 'Person hat' : 'Personen haben'} abgestimmt · Stand ${uhrzeit()}`;
 }
 
 function zeichne() {
@@ -44,7 +45,7 @@ function zeichne() {
   teilen.disabled = !geladen || lokal || outboxOffen() || laufend.size > 0;
   teilen.hidden = lokal;
 
-  for (const poll of UMFRAGEN) {
+  for (const poll of aktiveUmfragen()) {
     const feld = document.querySelector(`[data-poll="${poll.id}"]`);
     if (!feld) continue;
 
@@ -139,7 +140,7 @@ function optionen(poll, liste) {
 }
 
 async function stimmeAb(poll, key) {
-  const alte = eigeneWahl()[poll.id] ?? [];
+  const alte = (eigeneWahl()[poll.id] ?? []).filter(k => poll.options.some(o => o.key === k));
   let neue;
   if (poll.multi) neue = alte.includes(key) ? alte.filter((k) => k !== key) : [...alte, key];
   else neue = [key];
@@ -186,12 +187,12 @@ function takt() {
 
 export function initPolls({ umfragen, modus }) {
   if (!umfragen) return;
-  for (const poll of UMFRAGEN) baueUmfrage(poll, umfragen);
+  for (const poll of aktiveUmfragen()) baueUmfrage(poll, umfragen);
   zeichne();
 
   if (modus) {
     modus.textContent = liveEnabled()
-      ? 'Wähle deine Musikrichtungen und ein Motto. Nach deiner Stimme siehst du den Stand. Du kannst deine Auswahl jederzeit auf diesem Gerät ändern.'
+      ? 'Kreuze bei jeder Frage alles an, was für dich passt. Nach dem ersten Häkchen siehst du den Stand. Du kannst deine Auswahl jederzeit ändern.'
       : 'Die gemeinsame Auszählung ist noch nicht angeschlossen — deine Auswahl bleibt vorerst auf diesem Gerät.';
   }
 
@@ -224,7 +225,7 @@ export function initPolls({ umfragen, modus }) {
 /** Text für den Teilen-Button: die Auszählung, nicht die eigene Stimme. */
 export function auszaehlungAlsText() {
   const zeilen = [UMFRAGEN_SHARE];
-  for (const poll of UMFRAGEN) {
+  for (const poll of aktiveUmfragen()) {
     const topf = stand[poll.id];
     if (!topf?.voters) continue;
     const sortiert = poll.options

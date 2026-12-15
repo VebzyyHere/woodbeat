@@ -44,7 +44,7 @@ Datum steht fest → `startISO`, `endISO`, `datumKurz` eintragen und
 `datumBekannt: true`. Mehr ist nicht zu tun. Die `og:description` in
 `index.html` sollte man dann von Hand nachziehen.
 
-Die Umfragen sind Musik (`sound`) und Motto (`motto`). Die Motto-Vorschläge kommen aus Supabase (`supabase/mottos.sql`).
+Die Umfragen sind Musik (`sound`), Motto (`motto`) und bis zur Festlegung des Datums die Wochenenden (`termin`). Alle erlauben Mehrfachauswahl. Die Motto-Vorschläge kommen aus Supabase (`supabase/mottos.sql`).
 
 ## Seitenaufbau
 
