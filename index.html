@@ -153,6 +153,7 @@
     <!-- ================= 04 TICKETS & BAR ================= -->
     <section class="sek" id="tickets" aria-labelledby="tickets-titel">
       <h2 class="titel titel--xl disp dehnen" id="tickets-titel">Tickets ab <em id="ab-preis"></em></h2>
+      <p class="text" id="tarif-status" hidden></p>
       <div class="tickets" id="tickets-liste"></div>
       <p class="kleingedruckt mono" id="tickets-hinweis"></p>
 
@@ -261,11 +262,17 @@
           <h3 class="disp" id="pass-name"></h3>
           <p id="pass-ticket"></p>
           <p id="pass-beitrag"></p>
+          <a class="knopf knopf--orange" id="pool" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>Zum PayPal-Pool</a>
           <p id="pass-crew"></p>
           <p id="pass-plan"></p>
           <a class="sprung-link" href="#crew">Zu den Teams</a>
           <a class="sprung-link" href="#programm">Zum DJ-Slot</a>
-          <button type="button" class="knopf knopf--orange" id="pass-download">Pass speichern</button>
+          <div class="bild-aktionen">
+            <a class="knopf knopf--orange" id="pass-download" hidden>Ticket als PNG</a>
+            <button type="button" class="knopf knopf--rand" id="pass-teilen" hidden>Bild teilen</button>
+            <button type="button" class="knopf knopf--rand" id="pass-ansicht" hidden>Bildansicht</button>
+          </div>
+          <p id="bild-status" role="status"></p>
         </div>
       </section>
       <div id="einladung" role="status" hidden></div>
@@ -313,6 +320,11 @@
     </section>
   </main>
 
+  <dialog id="pass-vorschau" aria-label="Dein Ticketbild">
+    <form method="dialog"><button class="knopf knopf--rand">Schließen</button></form>
+    <img id="pass-bild" alt="Dein persönliches WoodBeat-Ticket">
+    <p>Bild gedrückt halten oder mit Rechtsklick speichern.</p>
+  </dialog>
   <dialog id="dj" class="dj sek--hell" aria-labelledby="dj-title">
     <form method="dialog"><button class="dj__zu" aria-label="Schließen">×</button></form>
     <h2 id="dj-title" class="untertitel disp">Dein Set</h2>

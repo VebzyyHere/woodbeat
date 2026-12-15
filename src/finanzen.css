@@ -1,0 +1,58 @@
+.finanzen {grid-template-columns:minmax(0,1fr);}
+.finanzen h2 {font-size:clamp(36px,4vw,54px);color:var(--orange);}
+.finanzen h3 {line-height:1.15;}
+.finanzen :is(label,.budget-plan p,#sicht-info,.pool-pruefen) {font-size:16px;}
+.finanzen :is(input,select) {width:100%;font-size:17px;}
+.finanzen button:disabled {opacity:.55;cursor:default;}
+.finanzen>p,.finanzen>label,.preise {max-width:680px;}
+.preise,.mengen,.budget-posten {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.pool-pruefen a {display:inline-block;color:var(--orange);margin-bottom:6px;}
+.pool-pruefen,#sicht-info {margin-top:-10px;}
+.budgetkopf,.vorschaumix,.posten-aktionen {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.budgetkopf {justify-content:space-between;}
+.budget-raster {display:grid;grid-template-columns:minmax(0,1.18fr) minmax(352px,1fr);align-items:start;gap:clamp(18px,3vw,46px);}
+.budget-plan {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
+.budget-plan h3:nth-of-type(2) {border-top:1px solid var(--linie);padding-top:26px;margin-top:12px;}
+.mengen {grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px;}
+.budget-posten {padding:20px 0;border-top:1px dashed var(--linie);grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);}
+.budget-posten select {text-overflow:ellipsis;}
+.posten-aktionen {grid-column:1/-1;}
+.posten-aktionen strong {margin-right:auto;overflow-wrap:anywhere;color:var(--orange);}
+#termin {overflow-wrap:anywhere;}
+#mehr {justify-self:start;}
+.rechnung {background:var(--creme);color:var(--nacht);padding:clamp(20px,2.4vw,34px);border-radius:14px;overflow-wrap:anywhere;font-size:17px;}
+.rechnung #saldo {font-size:clamp(42px,5vw,68px);display:block;margin:10px 0;}
+.rechnung .fehlbetrag {color:#963914;}
+.rechnung .klein {color:inherit;margin:8px 0 16px;}
+#zahlen {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:6px 12px;margin:22px 0;padding:20px 0;border-block:2px dashed #031d1b55;}
+#zahlen dd {text-align:right;margin:0;}
+#zahlen :is(dt:nth-of-type(4),dd:nth-of-type(4),dt:last-of-type,dd:last-of-type) {font-weight:700;color:var(--nacht);}
+#zahlen :is(dt:nth-of-type(4),dd:nth-of-type(4)) {margin-bottom:12px;}
+#vergleich>div {display:grid;grid-template-columns:auto minmax(30px,1fr) minmax(0,auto);align-items:center;gap:14px;margin-top:8px;}
+#vergleich strong {min-width:9ch;text-align:right;}
+#vergleich i {position:relative;height:14px;background:#031d1b12;}
+#vergleich i::before,#vergleich i::after {content:"";position:absolute;background:var(--nacht);left:50%;}
+#vergleich i::before {width:1px;top:-3px;bottom:-3px;}
+#vergleich i::after {width:var(--breite);height:100%;}
+#vergleich .minus i::after {background:#ae4421;left:auto;right:50%;}
+@media(max-width:940px){
+  .budget-raster {grid-template-columns:minmax(0,1fr);}
+  .finanzen {gap:18px;}
+  .finanzen .editor__rand p:first-child {display:none;}
+}
+@media(max-width:540px){
+  .finanzen :is(label,.rechnung) {font-size:15px;}
+  .finanzen :is(input,select) {padding:10px;font-size:16px;}
+  .mengen,.preise,.budget-posten {gap:8px;}
+  .mengen {grid-template-columns:1.2fr 1fr 1fr;}
+  .budget-posten {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .budget-posten label:nth-child(n+3) {grid-column:1/-1;}
+  #vergleich>div {gap:7px;}
+  .posten-aktionen strong {width:100%;}
+}
+#vorstrecken:not(:empty) {margin:0 0 24px;font-weight:600;}
+#titel-plan {scroll-margin-top:40px;}
+#zum-saldo {display:none;}
+@media(max-width:940px){
+  .orga #zum-saldo {display:block;border:0;padding:0;justify-self:start;color:var(--orange);}
+}

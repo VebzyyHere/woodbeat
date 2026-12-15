@@ -92,6 +92,7 @@ async function rpc(fn, body) {
       body: JSON.stringify(body ?? {}),
       signal: AbortSignal.timeout(ZEITLIMIT),
     });
+    if (res.status === 409 && fn === 'upsert_rsvp') return 'preis';
     if (!res.ok) return null;
     // Die drei Schreibfunktionen geben laut setup.sql void zurück.
     // PostgREST kann das als 204 oder als JSON-null ausliefern.
@@ -193,10 +194,11 @@ export const eigeneZusage = () => lies(RSVP_KEY, null);
 
 /**
  * Zusage speichern.
- * @returns {Promise<boolean>} true = beim Server angekommen
+ * @returns {Promise<boolean|'preis'>} true = beim Server angekommen
  */
-export async function saveRsvp({ name, ticket, notiz, plan }) {
-  const zusage = { name, ticket, notiz, ...(plan ? { plan } : {}) };
+export async function saveRsvp({ name, ticket, notiz, plan, preis }) {
+  const vorher = eigeneZusage();
+  const zusage = { name, ticket, notiz, preis, ...(plan ? { plan } : {}) };
   schreib(RSVP_KEY, { ...zusage, ausstehend: liveEnabled() });
   if (!liveEnabled()) return false;
   const ok = await rpc('upsert_rsvp', {
@@ -205,7 +207,12 @@ export async function saveRsvp({ name, ticket, notiz, plan }) {
     p_ticket: ticket,
     p_note: notiz || null,
     p_plan: plan || {},
+    ...(Number.isInteger(preis) ? { p_cent: preis } : {}),
   });
+  if (ok === 'preis') {
+    schreib(RSVP_KEY, vorher);
+    return ok;
+  }
   if (ok !== null) schreib(RSVP_KEY, zusage);
   return ok !== null;
 }

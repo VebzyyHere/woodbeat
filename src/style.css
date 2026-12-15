@@ -453,6 +453,7 @@ button { cursor: pointer; }
 }
 
 /* ---------- 9  TICKETS & BAR ---------- */
+#ab-preis { white-space:nowrap; }
 .tickets { display: grid; gap: 24px; }
 .ticket {
   display: grid; grid-template-rows: 1fr auto;
@@ -462,12 +463,12 @@ button { cursor: pointer; }
 }
 .ticket:hover { rotate: -1.2deg; translate: 0 -6px; }
 .ticket--haupt { background: var(--orange); color: var(--nacht); border-color: var(--orange); }
-.ticket__inhalt { padding: clamp(18px, 2.5vw, 44px); display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.ticket__inhalt { container-type:inline-size; padding: clamp(18px, 2.5vw, 44px); display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
 .ticket__kopf { flex-wrap:wrap; display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
 .ticket__name {font-weight:600; font-size:13px;}
 .ticket__inhalt .knopf {margin-top:auto;}
 .ticket__marke { background: var(--nacht); color: var(--orange); padding: 6px 12px; border-radius: 999px; }
-.ticket__preis { font-size: clamp(80px, 10vw, 150px); }
+.ticket__preis { font-size: min(clamp(80px, 10vw, 150px), 29cqi); }
 .ticket__liste { display: flex; flex-direction: column; gap: 8px; font-size: 17px; }
 .ticket__liste li::before { content: '→ '; }
 .ticket__abriss {

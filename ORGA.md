@@ -25,10 +25,26 @@ Wähle am Handy unter **Bereich** oder am Rechner in der oberen Navigation das g
 
 - Unter **Einladungen** ein privates Kürzel eintragen, den Link erstellen und sofort kopieren. Der Link wird nur einmal angezeigt. Falls er verlorengeht, den unbenutzten Link widerrufen und einen neuen erzeugen.
 - Den persönlichen Link im Einzelchat teilen. Der Gast sagt auf der Festivalseite zu und wählt anschließend **Einladung verknüpfen**. Gäste können auch über den normalen Link zusagen. Der Orga-Bereich zeigt die Zuordnung.
-- Der zufällige Code gilt 90 Tage und kann einmal verknüpft werden. Wer den Link vor der Verknüpfung bekommt, kann ihn verwenden. Das ist keine Identitätsprüfung. **Standort, private Bilder und Pool-Link immer separat über einen vertrauten Kanal teilen.**
+- Der zufällige Code gilt 90 Tage und kann einmal verknüpft werden. Wer den Link vor der Verknüpfung bekommt, kann ihn verwenden. Das ist keine Identitätsprüfung. **Standort und private Bilder immer separat über einen vertrauten Kanal teilen.**
 - Zusage, Pass und Helferwünsche hängen am Browser des Gastes. Ein Gerätewechsel oder das Löschen der Browserdaten kann zu doppelten Zusagen führen. Bei einer Absage werden der Pass, seine Bestätigungen und Helferwünsche gelöscht. Der Einladungslink bleibt verbraucht.
 - Unter **Teams** Anfragen annehmen oder ablehnen. Geschlossene Teams nehmen keine weiteren Wünsche an. Bestehende Anfragen und Bestätigungen bleiben erhalten. Die genaue Schicht sprecht ihr miteinander ab.
 - Die Orga kann mit **Aktualisieren** den aktuellen Stand laden. Gäste sehen den Stand unter **Mithelfen** und im Pass. Die Orga kann Erinnerungen über das Teilen-Menü vorbereiten. Empfänger selbst auswählen.
+
+## Ticket, Preise und PayPal-Pool
+
+- Unter **Tickets & Pool** die Beiträge in Euro eintragen. 0 bedeutet beitragsfrei. Eine Zusage behält ihren Preis, auch wenn die Orga die Tarife später ändert. Bei einem Wechsel der Ticketart gilt der neue Preis. Bei einer Rückkehr zu einem schon bezahlten Ticket bleibt der bestätigte Betrag erhalten.
+- Einen Pool bei PayPal erstellen und den direkten Freigabelink ins Feld **Pool-Link** kopieren. Über **Link bei PayPal prüfen** kontrollieren, ob es der richtige Pool ist. Die Seite entfernt zusätzliche URL-Parameter. Zum Abschalten das Feld leeren und speichern.
+- Standardmäßig sehen nur Gäste mit verknüpfter persönlicher Einladung den Button auf dem Pass. **Alle mit Zusage** schließt jede Person ein, die über die offene Seite zusagt. Der Pool-Link selbst ist weiterleitbar. Keine Adressdaten in den Pool schreiben.
+- Mit **Zum PayPal-Pool** öffnen Gäste PayPal und tragen den angezeigten Betrag dort selbst ein. Die Orga gleicht den Zahlungseingang von Hand ab. Nach der Bestätigung verschwindet der Button beim nächsten Laden des Passes. Bei geänderten Angaben zuerst den alten Beitrag klären, dann bestätigen oder **Als offen markieren**.
+- Nach der Zusage über **Ticket als PNG** das persönliche Ticket sichern. Alternativ **Bildansicht** öffnen und das Bild gedrückt halten oder per Rechtsklick speichern. **Bild teilen** erscheint in unterstützten Browsern. Das Bild enthält Name, Zeitraum, Ticketart und Beitrag. Es ist kein Zahlungsbeleg.
+
+## Budget planen
+
+1. Unter **Budget** die erwartete Gesamtzahl pro Ticketart eingeben. **Nur Zusagen** übernimmt den aktuellen Stand. **Beispiel mit 70 Gästen** setzt, wenn möglich, 50 Wochenendgäste, 20 Tagesgäste und 10 % Puffer ein. Erst **Budget speichern** übernimmt den Entwurf für die ganze Orga.
+2. Unter **Ausgabe planen** einmalige Kosten wie die Bühne oder variable Beträge wie Essen pro Gast erfassen. Das Fälligkeitsdatum ist optional. Der Puffer bezieht sich auf alle noch geplanten Ausgaben.
+3. Der **Kassenstand heute** berücksichtigt bestätigte Beiträge aktiver Zusagen und die Kasse. Der **geplante Saldo** setzt voraus, dass alle offenen Beiträge und alle weiteren geplanten Tickets eingehen. Bei einem Minus siehst du die zusätzlich nötigen Wochenendtickets inklusive ihrer Mehrkosten. Die Vorschau für 60, 70 und 80 Personen hält den Ticketmix möglichst konstant und unterschreitet nie die Anzahl vorhandener Zusagen.
+4. Zum Bezahlen den Plan speichern und **In Kasse buchen** auswählen. Den tatsächlich gezahlten Gesamtbetrag eingeben. Der Posten wechselt in die Kasse. Bei Teilzahlungen getrennte Posten anlegen. Unter **CSV herunterladen** erhältst du den aktuellen Entwurf ohne Gästeliste. Keine persönlichen Daten in die Bezeichnungen schreiben.
+5. Die Seite zählt aktive Zusagen. Bei Rücktritt oder Wechsel eines bereits bezahlten Tickets den Kassenstand mit PayPal abgleichen. Nur tatsächlich verbleibende Differenzen zusätzlich in der Kasse erfassen.
 
 ## Beiträge
 
@@ -38,7 +54,7 @@ Die private Kostenaufteilung und mögliche Zahlungen für Tickets oder Getränke
 
 ## Technische Hinweise
 
-Die bestehende Datenbank hat die Erweiterung bereits. Für ein neues Projekt zuerst `supabase/setup.sql`, anschließend einmal `supabase/crew.sql` und dann `supabase/planung.sql` ausführen. Für eine neue Installation das erste Verwaltungskonto im Supabase SQL-Editor per `insert into wb_team.orga(email,verwaltung) values (lower('name@example.org'),true);` mit der richtigen Adresse freigeben. Keine echten Adressen im Repository speichern. Das Schema `wb_team` bleibt außerhalb der öffentlich exponierten API-Schemas. Gast- und Orga-Funktionen haben getrennte Rechte. Die Anmeldung verwendet Supabase Auth mit E-Mail und Passwort, der Zugriffstoken bleibt im Speicher des Orga-Tabs. Die Website enthält ausschließlich den öffentlichen Projektschlüssel.
+Die bestehende Datenbank hat die Erweiterung bereits. Für ein neues Projekt zuerst `supabase/setup.sql`, anschließend einmal `supabase/crew.sql`, gefolgt von `supabase/planung.sql` und `supabase/finanzen.sql` ausführen. Für eine neue Installation das erste Verwaltungskonto im Supabase SQL-Editor per `insert into wb_team.orga(email,verwaltung) values (lower('name@example.org'),true);` mit der richtigen Adresse freigeben. Keine echten Adressen im Repository speichern. Das Schema `wb_team` bleibt außerhalb der öffentlich exponierten API-Schemas. Gast- und Orga-Funktionen haben getrennte Rechte. Die Anmeldung verwendet Supabase Auth mit E-Mail und Passwort, der Zugriffstoken bleibt im Speicher des Orga-Tabs. Die Website enthält ausschließlich den öffentlichen Projektschlüssel.
 
 Vor dem nächsten Festival Zusagen, Beiträge und Privatsphäre mit der Orga prüfen. Der Datenbestand ist für eine Ausgabe ausgelegt. Verbrauchte Einladungen und nicht mehr benötigte Einträge nach Absprache mit der Orga entfernen.
 

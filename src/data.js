@@ -221,7 +221,6 @@ export const TICKETS = [
     einheit: 'einmalig · Fr–So',
     featured: true,
     badge: 'Empfohlen',
-    ctaText: 'Ich bin dabei! 1× Wochenendticket (25 €) für WoodBeat 2027 🌲',
     includes: [
       'Camping direkt auf dem Gelände',
       'Nutzung des Kühlanhängers',
@@ -236,7 +235,6 @@ export const TICKETS = [
     preis: '10 €',
     einheit: 'pro Tag',
     featured: false,
-    ctaText: 'Ich bin dabei! 1× Tagesticket (10 €) für WoodBeat 2027 🌲',
     includes: [
       'Ein Festivaltag deiner Wahl',
       'Getränke gibt es an der Bar',
@@ -246,7 +244,7 @@ export const TICKETS = [
 ];
 
 export const TICKETS_HINWEIS =
-  'Den Link zum PayPal-Pool bekommt ihr direkt von der Orga. Wir gleichen eure Beiträge von Hand ab. Wenn du knapp bei Kasse bist, melde dich. Wir finden eine Lösung.';
+  'Den PayPal-Pool findest du auf deinem Pass, sobald die Orga ihn für dich freigibt. Wir gleichen eure Beiträge von Hand ab. Wenn du knapp bei Kasse bist, melde dich. Wir finden eine Lösung.';
 
 export const BAR = [
   {

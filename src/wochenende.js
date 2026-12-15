@@ -1,12 +1,16 @@
 import { FESTIVAL, TEAMS, TICKETS } from './data.js';
 import { eigeneZusage, getVoterId } from './live.js';
-import { zeiten } from './plan.js';
+import { passbild } from './passbild.js';
+import { poolAdresse, standardPreis } from './budget.js';
+import { euro, zeiten } from './plan.js';
 import { anfrage } from './team-api.js';
 
 const $ = id => document.getElementById(id);
 const entscheidung = { offen: 'Angefragt', ja: 'Bestätigt', nein: 'Abgelehnt' };
 
 export function initPass() {
+  const bild = passbild();
+  const pool = $('pool');
   const absagen = $('absagen');
   const pass = $('pass');
   const info = $('team-info');
@@ -57,6 +61,7 @@ export function initPass() {
   function zeichne() {
     const ich = eigeneZusage();
     const dabei = !!ich && !ich.ausstehend && stand?.dabei;
+    const zuletzt = stand === null && !ich?.ausstehend && Number.isInteger(ich?.preis);
     for (const [team, { knopf, status }] of zeilen) {
       const wunsch = stand?.wunsch[team];
       const voll = stand && !stand.teams[team];
@@ -70,17 +75,40 @@ export function initPass() {
     }
     $('team-link').textContent = dabei ? 'Zu meinem Pass' : 'Zur Zusage';
     info.textContent = hinweis;
-    pass.hidden = !dabei;
+    pass.hidden = !dabei && !zuletzt;
     absagen.hidden = !code || !!ich || !!stand?.verbunden || !stand;
-    if (dabei) {
+    pool.hidden = true;
+    pool.removeAttribute('href');
+    if (pass.hidden) bild(null);
+    const art = stand?.ticket ?? ich?.ticket;
+    for (const t of TICKETS) {
+      const wahl = form.querySelector('[data-ticket="' + t.key + '"]');
+      const alt = art === t.key ? stand?.preis ?? ich?.preis : stand?.rueckkehr?.[t.key];
+      const preis = !pass.hidden && alt != null ? alt : standardPreis(t.key);
+      wahl.dataset.cent = preis;
+      wahl.textContent = t.name + ' · ' + euro(preis);
+    }
+    if (!pass.hidden) {
       $('pass-plan').textContent = [ich.plan?.anreise, ich.plan?.essen, ich.plan?.zelt === 'Ja' ? 'Camping' : ''].filter(Boolean).join(' · ');
       $('pass-name').textContent = ich.name;
       $('pass-wann').textContent = FESTIVAL.datumBekannt ? FESTIVAL.datumKurz : FESTIVAL.saison;
-      const ticket = TICKETS.find(t => t.key === ich.ticket);
-      $('pass-ticket').textContent = ticket.name + ' · ' + ticket.preis;
-      $('pass-beitrag').textContent = stand.bezahlt ? 'Beitrag bestätigt ✓' :
-        'Beitrag noch nicht bestätigt. Den PayPal-Pool schickt dir die Orga privat.';
-      $('pass-crew').textContent = Object.entries(stand.wunsch)
+      const ticket = TICKETS.find(t => t.key === art);
+      const preis = stand?.preis ?? ich.preis ?? standardPreis(art);
+      const betrag = euro(preis);
+      $('pass-ticket').textContent = ticket.name + ' · ' + betrag;
+      bild([ich.name,$('pass-wann').textContent,ticket.name,betrag]);
+      const link = poolAdresse(stand?.pool);
+      $('pass-beitrag').textContent = zuletzt ? 'Letzter gespeicherter Pass. Dein aktueller Beitragsstatus ist gerade nicht erreichbar.' :
+        !preis ? 'Für dich fällt kein Beitrag an.' :
+        stand.bezahlt ? 'Beitrag bestätigt ✓' : stand.abweichung ? 'Angaben geändert. Bitte kläre den Beitrag mit der Orga, bevor du erneut zahlst.' :
+        link ? 'Schon eingezahlt? Bitte nicht noch einmal zahlen. Die Orga bestätigt den Eingang von Hand.' :
+        'Beitrag noch nicht bestätigt. Falls dir der Pool-Link fehlt, frag die Orga.';
+      if (link && preis && !stand.bezahlt && !stand.abweichung) {
+        pool.href = link;
+        pool.hidden = false;
+        pool.textContent = 'Zum PayPal-Pool · ' + betrag;
+      }
+      $('pass-crew').textContent = Object.entries(stand?.wunsch ?? {})
         .map(([team, wert]) => [TEAMS[team][0],entscheidung[wert],zeiten[team]].filter(Boolean).join(' · ')).join(' / ');
     }
     einladung.replaceChildren();

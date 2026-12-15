@@ -9,6 +9,7 @@
 // ============================================================
 
 import { TICKETS } from './data.js';
+import { standardPreis } from './budget.js';
 import { deleteRsvp, eigeneZusage, fetchRsvpCount, liveEnabled, saveRsvp } from './live.js';
 import { puls } from './register.js';
 
@@ -59,6 +60,7 @@ function baueTicketwahl(wurzel) {
     knopf.type = 'button';
     knopf.className = 'reiter__knopf';
     knopf.dataset.ticket = ticket.key;
+    knopf.dataset.cent = standardPreis(ticket.key);
     knopf.textContent = `${ticket.name} · ${ticket.preis}`;
     knopf.addEventListener('click', () => waehle(ticket.key));
     wurzel.append(knopf);
@@ -155,8 +157,14 @@ export function initRsvp({ form, zaehler, aufteilung, ticketWahl, name, notiz, s
     if (navigator.userActivation?.isActive) navigator.vibrate?.(12);
 
     const plan = Object.fromEntries(['anreise','zelt','essen'].map(key => [key,form.elements[key].value]));
-    const angekommen = await saveRsvp({ name: gewaehlt, ticket, notiz: notiz.value.trim(), plan });
+    const preis = Number(ticketWahl.querySelector('[aria-pressed=true]').dataset.cent);
+    const angekommen = await saveRsvp({ name: gewaehlt, ticket, notiz: notiz.value.trim(), plan, preis });
     sperren(false);
+    if (angekommen === 'preis') {
+      status.textContent = 'Der Preis hat sich geändert. Bitte lade die Seite neu und prüfe den Beitrag vor deiner Zusage.';
+      document.getElementById('neustand').hidden = false;
+      return;
+    }
     senden.textContent = 'Eintrag ändern';
     loeschen.hidden = false;
 

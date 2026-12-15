@@ -5,7 +5,9 @@ import './orga.css';
 import { anfrage } from './team-api.js';
 import { TEAMS, TICKETS, FESTIVAL } from './data.js';
 import { editor, rechte } from './redaktion.js';
-import { cent, euro } from './plan.js';
+import { preisVon } from './budget.js';
+import { budgetEditor, poolEditor } from './finanzen.js';
+import { euro } from './plan.js';
 import { teilen } from './teilen.js';
 
 const $ = id => document.getElementById(id);
@@ -48,7 +50,7 @@ function gaeste() {
   const suche = $('suche').value.toLowerCase().trim();
   const status = $('zahlung').value;
   const treffer = stand.gaeste.filter(g => g.name.toLowerCase().includes(suche)
-    && (status === 'alle' || g.bezahlt === (status === 'ja')));
+    && (status === 'alle' || (g.bezahlt || !preisVon(stand,g)) === (status === 'ja')));
   if (!treffer.length) absatz(stand.gaeste.length ? 'Keine passenden Zusagen.' : 'Noch keine Zusagen. Unter Einladungen kannst du den ersten Link erstellen.');
   if (stand.planung && treffer.length) {
     const plaene = treffer.map(g => stand.planung[g.id] || {});
@@ -57,12 +59,19 @@ function gaeste() {
       ' · ' + ['Gemischt','Vegetarisch','Vegan','Selbstversorgung'].map(x => x + ' ' + haeufigkeit('essen',x)).join(' · '));
   }
   for (const g of treffer) {
-    const t = ticket(g);
-    const bezahlt = g.bezahlt ? 'Bestätigt' : g.abweichung ? 'Angaben geändert · bitte prüfen' : 'Offen';
+    const preis = preisVon(stand,g);
+    const t = { ...ticket(g), preis:euro(preis) };
+    const bezahlt = !preis ? 'Beitragsfrei' : g.bezahlt ? 'Bestätigt' : g.abweichung ? 'Angaben geändert · bitte prüfen' : 'Offen';
     const plan = stand.planung?.[g.id] || {};
     const zeileGast = zeile(g.name, [t.name + ' · ' + t.preis, bezahlt, plan.anreise, plan.essen,
       plan.zelt && 'Camping ' + plan.zelt, g.notiz].filter(Boolean).join(' · '));
-    if (!g.bezahlt) {
+    if (g.abweichung) {
+      knopf(zeileGast, 'Als offen markieren', () => {
+        if (confirm('Alte Bestätigung für ' + g.name + ' nach Prüfung aufheben?')) lade('beitrag',g.id,'nein',g.stand);
+      });
+    }
+    if (!preis) continue;
+    if (!g.bezahlt && !g.abweichung) {
       knopf(zeileGast, 'Erinnerung teilen', () => teilen(
         'Hey ' + g.name + ', wir gleichen gerade die Beiträge für WoodBeat ab. Für dein ' + t.name +
         ' sind es ' + t.preis + '. Falls du schon gezahlt hast, sag bitte kurz Bescheid. Danke!',
@@ -115,11 +124,12 @@ function links() {
 
 function zeige() {
   liste.replaceChildren();
-  const bezahlt = stand.gaeste.filter(g => g.bezahlt);
-  const betrag = bezahlt.reduce((summe, g) => summe + cent(ticket(g).preis.replace('€','')), 0);
+  const pflicht = stand.gaeste.filter(g => preisVon(stand,g));
+  const bezahlt = pflicht.filter(g => g.bezahlt);
+  const betrag = bezahlt.reduce((summe, g) => summe + preisVon(stand,g), 0);
   const n = stand.gaeste.length;
   $('bilanz').textContent = n + (n === 1 ? ' Zusage' : ' Zusagen') + ' · ' + bezahlt.length +
-    (bezahlt.length === 1 ? ' Beitrag' : ' Beiträge') + ' bestätigt (' + euro(betrag) + ') · ' + (n - bezahlt.length) + ' offen';
+    (bezahlt.length === 1 ? ' Beitrag' : ' Beiträge') + ' bestätigt (' + euro(betrag) + ') · ' + (pflicht.length - bezahlt.length) + ' offen';
   $('filter').hidden = seite !== 'gaeste';
   $('einladen').hidden = seite !== 'links';
   document.querySelector('[data-seite=zugang]').hidden = !stand.zugang;
@@ -132,6 +142,11 @@ function zeige() {
   $('bereich-auswahl').value = seite;
   if (seite === 'zugang') rechte(liste,stand,lade);
   else if (['gaeste','teams','links'].includes(seite)) ({gaeste,teams,links})[seite]();
+  else if (seite === 'budget' || seite === 'tickets') {
+    if (!stand.finanzen) absatz('Die Finanzplanung ist noch nicht verfügbar.');
+    else if (seite === 'budget') budgetEditor(liste,stand,lade);
+    else poolEditor(liste,stand,lade);
+  }
   else if (stand.redaktion) editor(liste,seite,stand,lade,betrag);
   else absatz('Bitte lade die Seite erneut. Die Verwaltung ist noch nicht verfügbar.');
 }
@@ -175,17 +190,18 @@ async function lade(aktion = 'stand', ziel, wert, vorher) {
       $('url').value = '';
     }
     zeige();
-    if (aktion === 'speichern') {
-      const fertig = seite === 'kasse' ? 'Kasse gespeichert.' : 'Gespeichert und veröffentlicht.';
+    if (['speichern','tickets','budget','verbuchen'].includes(aktion)) {
+      const fertig = aktion === 'verbuchen' ? 'Ausgabe in die Kasse gebucht.' : aktion === 'budget' ? 'Budget gespeichert.' :
+        seite === 'kasse' ? 'Kasse gespeichert.' : 'Gespeichert und veröffentlicht.';
       meldung.textContent = fertig;
-      liste.querySelector('[role=status]').textContent = fertig;
+      liste.querySelector('.editor__rand [role=status]').textContent = fertig;
     }
     return true;
   } catch (e) {
     if (sitzung !== token) return;
     if ([401,403].includes(e.status)) sperre('Zugang fehlt oder ist abgelaufen. Bitte prüfe deine Freigabe und melde dich erneut an.');
     else if (e.status === 409) meldung.textContent = 'Jemand war schneller. Entwurf prüfen, dann aktualisieren und neu eintragen.';
-    else if (e.status === 400 && aktion === 'speichern') meldung.textContent = 'Eingaben prüfen. Dein Entwurf ist noch nicht gespeichert.';
+    else if (e.status === 400 && ['speichern','tickets','budget','verbuchen'].includes(aktion)) meldung.textContent = 'Eingaben prüfen. Dein Entwurf ist noch nicht gespeichert.';
     else if (pult.hidden) sperre('Der Orga-Bereich ist aktuell nicht erreichbar. Bitte versuche es erneut.');
     else meldung.textContent = 'Stand nicht bestätigt. Bitte aktualisieren und die Angaben prüfen.';
   } finally { pult.inert = false; }

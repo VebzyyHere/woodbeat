@@ -1,6 +1,7 @@
 import { FESTIVAL, RUECKBLICK, UMFRAGEN } from './data.js';
 import { anfrage } from './team-api.js';
-import { barSetzen, festivalSetzen, inhalt, programmSetzen, zeiten } from './plan.js';
+import { standardPreis, tarifeSetzen } from './budget.js';
+import { euro, barSetzen, festivalSetzen, inhalt, programmSetzen, zeiten } from './plan.js';
 import { renderBar, renderRueckblick } from './sections.js';
 
 const $ = id => document.getElementById(id);
@@ -11,6 +12,10 @@ const holen = () => anfrage('/rest/v1/rpc/wb_plan', {}).catch(() => null);
 export async function planLaden() {
   const laufend = holen();
   const plan = await Promise.race([laufend,new Promise(resolve => setTimeout(resolve,1400))]);
+  if (plan?.preise) {
+    tarifeSetzen(plan.preise);
+    FESTIVAL.abPreis = euro(Math.min(plan.preise.day,plan.preise.weekend));
+  }
   if (plan?.festival?.version) festivalSetzen(plan.festival.daten[0]);
   if (plan?.programm?.version) programmSetzen(plan.programm.daten);
   for (const zeile of inhalt(plan,'dienste')) zeiten[zeile.team] = zeile.zeit;
@@ -21,13 +26,19 @@ export async function planLaden() {
   let barVersion = -1;
   function aktualisieren(neu) {
     $('bar-status').hidden = !!neu?.bar;
+    const abweichung = neu?.preise && ['weekend','day'].some(key => neu.preise[key] !== standardPreis(key));
+    $('tarif-status').hidden = !!neu?.preise && !abweichung;
+    $('tarif-status').textContent = abweichung
+      ? 'Die Beiträge haben sich geändert. Lade den neuen Festivalplan, bevor du zusagst.'
+      : 'Aktuelle Beiträge gerade nicht abrufbar. Die Preise sind vorläufig.';
     if (!neu?.bar) return;
     if (neu.bar.version > barVersion) {
       barVersion = neu.bar.version;
       barSetzen(inhalt(neu,'bar'));
       renderBar($('bar-liste'));
     }
-    $('neustand').hidden = !['festival','programm','chronik','dienste'].some(
+    $('neustand').hidden = !abweichung
+      && !['festival','programm','chronik','dienste'].some(
       key => neu[key]?.version > (plan?.[key]?.version || 0));
   }
   aktualisieren(plan);
@@ -46,7 +57,7 @@ export async function planLaden() {
   licht();
   setInterval(licht,60000);
   rundgang();
-  $('pass-download').onclick = passSpeichern;
+
   UMFRAGEN.push({
     id:'award-2027', frage:'WoodBeat Award · Euer Kultmoment?', multi:false,
     options:[
@@ -108,48 +119,4 @@ function rundgang() {
     weg.append(b);
   });
   weg.firstElementChild.click();
-}
-
-async function passSpeichern() {
-  const b = $('pass-download');
-  b.disabled = true;
-  try {
-    await document.fonts.ready;
-    const c = document.createElement('canvas');
-    c.width = 1080;
-    c.height = 1440;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#031d1b';
-    ctx.fillRect(0,0,c.width,c.height);
-    const motiv = new Image();
-    motiv.src = import.meta.env.BASE_URL + 'stueckle.webp';
-    await motiv.decode();
-    ctx.drawImage(motiv,0,0,1080,690);
-    ctx.drawImage(document.querySelector('#pass img'),95,100,890,213);
-    ctx.strokeStyle = ctx.fillStyle = '#ff993e';
-    ctx.lineWidth = 6;
-    ctx.setLineDash([22,15]);
-    ctx.beginPath();
-    ctx.moveTo(0,690);
-    ctx.lineTo(1080,690);
-    ctx.stroke();
-    ctx.textAlign = 'center';
-    ctx.font = '104px Anton';
-    ctx.fillText($('pass-name').textContent.toUpperCase(),540,880,950);
-    ctx.fillStyle = '#fff1d2';
-    ctx.font = '600 52px "Familjen Grotesk Variable"';
-    ctx.fillText($('pass-wann').textContent,540,1000,940);
-    ctx.fillText($('pass-ticket').textContent,540,1080,940);
-    ctx.fillStyle = '#ff993e';
-    ctx.font = '64px "Caveat Brush"';
-    ctx.fillText('Drei Tage. Zwei Nächte. Ein Stückle.',540,1250,970);
-    ctx.font = '32px "Martian Mono Variable"';
-    ctx.fillText('FRIENDS ONLY  ·  EST. 2021',540,1360,970);
-    const link = document.createElement('a');
-    link.download = 'WoodBeat-' + FESTIVAL.jahr + '.png';
-    link.href = c.toDataURL('image/png');
-    link.click();
-  } catch {
-    b.textContent = 'Noch einmal speichern';
-  } finally { b.disabled = false; }
 }

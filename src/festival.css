@@ -39,3 +39,4 @@
 #rsvp-form[aria-busy=true] {opacity:.72;}
 @media (max-width:760px) {.bar__spalten {grid-template-columns:1fr;}}
 @media (prefers-reduced-motion:reduce) {.strecke::before {transition:none;}}
+#tarif-status {margin-bottom:20px;}
