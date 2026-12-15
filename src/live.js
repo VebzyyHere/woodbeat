@@ -92,6 +92,7 @@ async function rpc(fn, body) {
       body: JSON.stringify(body ?? {}),
       signal: AbortSignal.timeout(ZEITLIMIT),
     });
+    if (res.status === 410 && fn === 'cast_vote' && body.p_poll === 'motto') return 'entfernt';
     if (res.status === 409 && fn === 'upsert_rsvp') return 'preis';
     if (!res.ok) return null;
     // Die drei Schreibfunktionen geben laut setup.sql void zurück.
@@ -150,6 +151,7 @@ async function senden(id) {
     if (ok === null) return false;
     const box = lies(OUTBOX_KEY, {});
     if (JSON.stringify(box[id]) === JSON.stringify(keys)) {
+      if (ok === 'entfernt') merkeWahl(id, []);
       delete box[id];
       schreib(OUTBOX_KEY, box);
     }

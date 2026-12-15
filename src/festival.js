@@ -1,4 +1,4 @@
-import { FESTIVAL, RUECKBLICK, UMFRAGEN } from './data.js';
+import { FESTIVAL, RUECKBLICK } from './data.js';
 import { anfrage } from './team-api.js';
 import { standardPreis, tarifeSetzen } from './budget.js';
 import { euro, barSetzen, festivalSetzen, inhalt, programmSetzen, zeiten } from './plan.js';
@@ -58,15 +58,6 @@ export async function planLaden() {
   setInterval(licht,60000);
   rundgang();
 
-  UMFRAGEN.push({
-    id:'award-2027', frage:'WoodBeat Award · Euer Kultmoment?', multi:false,
-    options:[
-      { key:'licht', label:'Das erste Licht auf der Bühne' },
-      { key:'usb', label:'Die große USB-Stick-Suche' },
-      { key:'feuer', label:'Der letzte Stuhl am Feuer' },
-      { key:'kaffee', label:'Der erste Kaffee beim Abbau' },
-    ],
-  });
 }
 
 function chronik(daten) {

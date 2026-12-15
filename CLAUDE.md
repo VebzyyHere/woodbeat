@@ -39,19 +39,17 @@ beschneidet auf ~1,91:1.
 |---|---|---|
 | Kopf | „Sommer 2027" | `datumKurz` |
 | Countdown | bis `enthuellungISO` (Verkündung) | bis `startISO` (erster Kick) |
-| Tippspiel | Wochenend-Chips (Umfrage `termin`) | ausgeblendet |
 
 Datum steht fest → `startISO`, `endISO`, `datumKurz` eintragen und
 `datumBekannt: true`. Mehr ist nicht zu tun. Die `og:description` in
 `index.html` sollte man dann von Hand nachziehen.
 
-Der Tipp ist eine ganz normale Umfrage mit der poll-id `termin` (keys =
-Freitag-Datum `2027-07-23`), läuft also über dieselbe Supabase-Auszählung.
+Die Umfragen sind Musik (`sound`) und Motto (`motto`). Die Motto-Vorschläge kommen aus Supabase (`supabase/mottos.sql`).
 
 ## Seitenaufbau
 
 **Eine Seite** (seit Sept. 2026, vorher fünf Unterseiten). Reihenfolge:
-Hero → Motto-Band → 01 Datum (Countdown + Tipp) → „Drei Tage / Zwei Nächte /
+Hero → Motto-Band → 01 Datum (Countdown) → „Drei Tage / Zwei Nächte /
 Ein Wald" → Der Sound (`SOUND` in data.js: 150+ BPM, Genres) → 02 Abstimmen → 03 Programm (Line-up, Laufplan, Playlist) →
 04 Tickets & Bar → 05 Rückblick → 06 Praktisch (Anfahrt, Mitbringen, Waldkodex,
 Crew) → 07 Fragen → Dabei (Zusage-Formular) + Fuß.
@@ -102,7 +100,7 @@ Funktion, die Namen ausliest — öffentlich ist ausschließlich die Zahl.
 2. **Supabase pausiert nach 7 Tagen ohne DB-Aktivität.** Dagegen läuft
    `.github/workflows/keepalive.yml` alle drei Tage.
 3. **Option-Keys sind Speicherschlüssel.** `UMFRAGEN[].options[].key`,
-   `TERMIN_TIPP`-Keys und `TICKETS[].key` dürfen **nie** geändert werden, `label` jederzeit.
+   und `TICKETS[].key` dürfen **nie** geändert werden, `label` jederzeit.
 
 localStorage-Schlüssel: `woodbeat-voter`, `woodbeat-wahl`, `woodbeat-outbox`,
 `woodbeat-rsvp`, `woodbeat-checked`.

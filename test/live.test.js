@@ -88,3 +88,15 @@ test('Bei blockiertem Browserspeicher gilt die Kennung für die Sitzung', async 
   assert.deepEqual(eigeneWahl().sound, ['hardstyle']);
   assert.equal(getVoterId(), id);
 });
+
+test('Ein entferntes Motto blockiert keine weiteren Stimmen in der Outbox', async () => {
+  speicher();
+  globalThis.fetch = offline;
+  await castVote('motto', ['weg']);
+  await castVote('sound', ['goa']);
+  globalThis.fetch = async (_, { body }) => JSON.parse(body).p_poll === 'motto'
+    ? new Response(null, { status: 410 }) : ok();
+  await flushOutbox();
+  assert.equal(outboxOffen(), false);
+  assert.deepEqual(eigeneWahl(), { sound: ['goa'] });
+});

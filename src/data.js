@@ -20,11 +20,10 @@ export const FESTIVAL = {
   // DER TERMIN — steht noch nicht fest, wird bis Silvester verkündet.
   // Solange `datumBekannt: false`:
   //   · der Countdown zählt bis `enthuellungISO` (die Verkündung),
-  //   · Gäste tippen das Wochenende (TERMIN_TIPP unten),
   //   · startISO/endISO/datumKurz werden NIRGENDS angezeigt.
   // Datum steht fest? → die drei Felder darunter ausfüllen und
   // `datumBekannt: true` setzen. Dann zählt der Countdown bis zum
-  // Festival, der Kopf zeigt das Datum, das Tippspiel verschwindet.
+  // Festival, der Kopf zeigt das Datum.
   datumBekannt: false,
   enthuellungISO: '2026-12-31T23:59+01:00',
   startISO: '2027-07-23T15:00',
@@ -93,64 +92,8 @@ export const UMFRAGEN = [
       { key: 'goa', label: 'Psytrance' },
     ],
   },
-  {
-    id: 'features',
-    frage: 'Was bauen wir 2027 Neues?',
-    multi: true,
-    options: [
-      { key: 'silentdisco', label: 'Silent Disco' },
-      { key: 'cocktailbar', label: 'Cocktailbar' },
-      { key: 'chillarea', label: 'Chill-Area mit Hängematten' },
-      { key: 'feuershow', label: 'Feuershow' },
-      { key: 'pool', label: 'Planschbecken' },
-      { key: 'visuals', label: 'Visuals & Lasershow' },
-    ],
-  },
-  {
-    id: 'essen',
-    frage: 'Food-Special am Samstag?',
-    multi: false,
-    options: [
-      { key: 'grill', label: 'Grill Deluxe' },
-      { key: 'taco', label: 'Taco-Stand' },
-      { key: 'pizza', label: 'Pizza aus dem Ofen' },
-      { key: 'veggie', label: 'Veggie-Buffet' },
-    ],
-  },
+  { id: 'motto', frage: 'Welches Motto wollt ihr für 2027?', multi: false, options: [] },
 ];
-
-// ============================================================
-// TERMIN-TIPP — solange das Datum offen ist, tippen die Gäste
-// ein Wochenende. Läuft über dieselbe Auszählung wie die Umfragen
-// (poll-id `termin`). Der key ist das Freitag-Datum — Speicher-
-// schlüssel, nie ändern. Wochenenden Juni bis August 2027.
-// ============================================================
-
-const MONATE = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-
-function wochenenden(vonISO, bisISO) {
-  const liste = [];
-  const ende = new Date(`${bisISO}T12:00`);
-  for (let fr = new Date(`${vonISO}T12:00`); fr <= ende; fr.setDate(fr.getDate() + 7)) {
-    const so = new Date(fr);
-    so.setDate(so.getDate() + 2);
-    const zwei = (n) => String(n).padStart(2, '0');
-    const key = `${fr.getFullYear()}-${zwei(fr.getMonth() + 1)}-${zwei(fr.getDate())}`;
-    const gleich = so.getMonth() === fr.getMonth();
-    const label = gleich
-      ? `${fr.getDate()}.–${so.getDate()}.`
-      : `${fr.getDate()}.${fr.getMonth() + 1}.–${so.getDate()}.${so.getMonth() + 1}.`;
-    liste.push({ key, label, monat: gleich ? MONATE[fr.getMonth()] : '' });
-  }
-  return liste;
-}
-
-export const TERMIN_TIPP = {
-  id: 'termin',
-  frage: 'Welches Wochenende wird’s?',
-  multi: false,
-  options: wochenenden('2027-06-04', '2027-08-27'),
-};
 
 export const UMFRAGEN_SHARE ='So steht die Abstimmung für WoodBeat 2027 🌲';
 
@@ -376,6 +319,6 @@ export const FAQ = [
   },
   {
     q: 'Wie werden die Umfragen ausgezählt?',
-    a: 'Jedes Gerät hat eine Stimme pro Frage. Die Zahlen auf dieser Seite sind die echten Stimmen aller Gäste, nicht nur deine. Wer seine Meinung ändert, tippt einfach die andere Antwort an — die alte Stimme wird ersetzt, nicht addiert.',
+    a: 'Bei der Musik kannst du mehrere Richtungen wählen, beim Motto einen Favoriten pro Gerät. Die Zahlen auf dieser Seite sind die echten Stimmen aller Gäste, nicht nur deine. Wer seine Meinung ändert, tippt einfach die andere Antwort an — die alte Stimme wird ersetzt, nicht addiert.',
   },
 ];

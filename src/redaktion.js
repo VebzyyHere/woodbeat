@@ -10,7 +10,7 @@ const abschnitte = {
     ],
   },
   festival: {
-    titel: 'Festival', hinweis: 'Lasst den Freitag leer, solange das Wochenende offen ist. Mit dem Datum startet der Countdown zum Festival und das Tippspiel endet.',
+    titel: 'Festival', hinweis: 'Lasst den Freitag leer, solange das Wochenende offen ist. Mit dem Datum startet der Countdown zum Festival.',
     felder: [['datum','Freitag im Jahr 2027','date'], ['motto','Jahresmotto'], ['info','Aktuelle Info für Gäste','textarea',320]],
   },
   programm: {

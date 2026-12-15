@@ -1,3 +1,4 @@
+import { mottoVerwaltung } from "./mottos.js";
 import '@fontsource/anton/latin-400.css';
 import '@fontsource-variable/familjen-grotesk/wght.css';
 import './style.css';
@@ -147,6 +148,7 @@ function zeige() {
     else if (seite === 'budget') budgetEditor(liste,stand,lade);
     else poolEditor(liste,stand,lade);
   }
+  else if (seite === 'mottos') mottoVerwaltung(liste,token);
   else if (stand.redaktion) editor(liste,seite,stand,lade,betrag);
   else absatz('Bitte lade die Seite erneut. Die Verwaltung ist noch nicht verfügbar.');
 }

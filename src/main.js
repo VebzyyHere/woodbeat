@@ -37,13 +37,12 @@ function start() {
   $('#hero-wann').textContent = datumSteht ? FESTIVAL.datumKurz : FESTIVAL.saison;
   $('#motto').textContent = FESTIVAL.jahresmotto
     ? `Unser Motto für ${FESTIVAL.jahr} ist „${FESTIVAL.jahresmotto}“.`
-    : `Das Motto für ${FESTIVAL.jahr} ist noch offen. Schickt eure Ideen in die Gruppe!`;
+    : `Das Motto für ${FESTIVAL.jahr} ist noch offen. Unter „Abstimmen“ könnt ihr eigene Mottos vorschlagen und euren Favoriten wählen.`;
   function zeigeTermin(stand) {
     const offen = stand === 'offen';
-    $('#tipp').hidden = datumSteht;
     const texte = {
-      offen: `Im ${FESTIVAL.saison} ist es wieder so weit. Das genaue Wochenende verraten wir bis Silvester. Was ist dein Tipp?`,
-      verkuendet: `Wir sehen uns im ${FESTIVAL.saison}. Welches Wochenende, erfahrt ihr in der Gruppe. Bis dahin könnt ihr weitertippen.`,
+      offen: `Im ${FESTIVAL.saison} ist es wieder so weit. Das genaue Wochenende verraten wir bis Silvester.`,
+      verkuendet: `Wir sehen uns im ${FESTIVAL.saison}. Welches Wochenende, erfahrt ihr in der Gruppe.`,
       vor: `${FESTIVAL.datumKurz} auf dem Stückle. Sag uns Bescheid, ob du dabei bist!`,
       live: 'Was läuft gerade? Im Zeitplan ist der aktuelle Programmpunkt markiert.',
       nach: 'Danke fürs Aufbauen, Auflegen, Mittanzen und Aufräumen!',
@@ -64,7 +63,7 @@ function start() {
 
   // ---------- Sektionen ----------
 
-  initPolls({ umfragen: $('#umfragen'), tipp: $('#tipp'), modus: $('#abstimmen-modus') });
+  initPolls({ umfragen: $('#umfragen'), modus: $('#abstimmen-modus') });
   $('#abstimmen-teilen').addEventListener('click', () => {
     teilen(auszaehlungAlsText(), new URL('#abstimmen', location.href).href);
   });
