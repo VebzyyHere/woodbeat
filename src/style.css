@@ -293,6 +293,11 @@ button { cursor: pointer; }
 }
 /* ---------- 7  ABSTIMMEN ---------- */
 .abstimmen__kopf { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+.abstimmen__aktionen { display: flex; flex-wrap: wrap; gap: 10px; }
+.abstimmen__aktionen .knopf { padding-inline: 16px; }
+#wahl-hinweis { border-left: 4px solid var(--orange); padding-left: 12px; }
+.umfrage__nochmal { margin-top: 12px; }
+.umfrage[disabled] .opt { cursor: default; opacity: .7; }
 .umfragen { display: flex; flex-direction: column; gap: 56px; min-width: 0; }
 .umfrage { border: 0; padding: 0; margin: 0; min-width: 0; }
 .umfrage__frage { font-size: clamp(22px, 2.4vw, 26px); font-weight: 700; margin-bottom: 16px; padding: 0; line-height: 1.25; }
@@ -323,7 +328,7 @@ button { cursor: pointer; }
 .umfrage .opt__fuell { opacity: .9; }
 .opt__zahl { font-weight: 600; }
 .opt__mein { grid-column: 2 / -1; display: none; margin-top: 6px; }
-.opt[data-mine] .opt__mein { display: block; }
+.opt[data-mine] .opt__mein, .opt[data-geaendert] .opt__mein { display: block; }
 .umfrage .opt[data-mine] { background: var(--nacht); color: var(--creme); }
 .umfrage .opt[data-mine] .opt__fuell { background: var(--orange); opacity: .35; }
 .umfrage .opt[data-mine] .opt__mein { color: var(--orange); }

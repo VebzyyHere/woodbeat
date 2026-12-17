@@ -9,7 +9,7 @@ import { planLaden } from './festival.js';
 import { initPass, initLicht } from './wochenende.js';
 
 import { initDj } from './dj.js';
-import { FESTIVAL, HINTERGRUND, RSVP } from './data.js';
+import { FESTIVAL, HINTERGRUND, RSVP, UMFRAGEN_EINLADUNG } from './data.js';
 import { initCountdown, phase } from './countdown.js';
 import { auszaehlungAlsText, initPolls } from './polls.js';
 import { initRsvp } from './rsvp.js';
@@ -64,9 +64,9 @@ function start() {
   // ---------- Sektionen ----------
 
   initPolls({ umfragen: $('#umfragen'), modus: $('#abstimmen-modus') });
-  $('#abstimmen-teilen').addEventListener('click', () => {
-    teilen(auszaehlungAlsText(), new URL('#abstimmen', location.href).href);
-  });
+  const umfrageLink = new URL('./#abstimmen', location.href).href;
+  $('#umfrage-teilen').onclick = () => teilen(UMFRAGEN_EINLADUNG(), umfrageLink);
+  $('#abstimmen-teilen').onclick = () => teilen(auszaehlungAlsText(), umfrageLink);
 
   renderSound($('#sound-bpm'), $('#sound-satz'), $('#sound-liste'));
   renderLineup($('#lineup-liste'), $('#lineup-hinweis'));

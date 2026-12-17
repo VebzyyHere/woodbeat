@@ -143,7 +143,11 @@
         <div class="abstimmen__kopf">
           <h2 class="titel disp dehnen" id="abstimmen-titel">Ihr stimmt ab.</h2>
           <p class="text" id="abstimmen-modus"></p>
-          <button class="knopf knopf--rand" type="button" id="abstimmen-teilen">Stand in die Gruppe schicken</button>
+          <div class="abstimmen__aktionen">
+            <button class="knopf knopf--dunkel" type="button" id="umfrage-teilen">Umfrage teilen</button>
+            <button class="knopf knopf--rand" type="button" id="abstimmen-teilen" hidden>Stand teilen</button>
+          </div>
+          <p id="wahl-hinweis" role="status" hidden></p>
         </div>
         <div class="umfragen" id="umfragen"></div>
       </div>

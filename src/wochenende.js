@@ -147,7 +147,7 @@ export function initPass() {
         code: ['einloesen','absagen'].includes(aktion) ? code : null,
       });
       if (nr !== lauf) return;
-      if (!daten?.teams) throw new Error();
+      if (!daten?.teams || !daten.wunsch) throw new Error();
       stand = daten;
       hinweis = aktion === 'helfen' ? 'Danke! Deine Anfrage liegt jetzt bei der Orga.'
         : aktion === 'zurueck' ? 'Dein Wunsch wurde zurückgezogen.' : '';

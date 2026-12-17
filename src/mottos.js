@@ -1,7 +1,13 @@
 import { anfrage } from './team-api.js';
 import { getVoterId } from './live.js';
 
-export const mottosLaden = () => anfrage('/rest/v1/rpc/wb_mottos', {});
+export async function mottosLaden() {
+  const liste = await anfrage('/rest/v1/rpc/wb_mottos', {});
+  if (!Array.isArray(liste) || liste.some(m => !/^[a-f0-9-]{36}$/i.test(m?.key) || typeof m.label !== 'string')) {
+    throw new Error('Ungültige Motto-Liste');
+  }
+  return liste;
+}
 
 export function mottoFormular(aktualisieren, token) {
   const form = document.createElement('form');
@@ -19,7 +25,7 @@ export function mottoFormular(aktualisieren, token) {
   const info = document.createElement('p');
   info.setAttribute('role','status');
   info.textContent = token ? 'Jedes Motto erscheint sofort in der Abstimmung.' :
-    'Sofort öffentlich · bis zu drei Vorschläge pro Gerät';
+    'Sofort öffentlich · bis zu drei Vorschläge pro Browser';
   form.append(feld,senden,info);
   form.onsubmit = async e => {
     e.preventDefault();

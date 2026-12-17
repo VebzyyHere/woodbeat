@@ -2,6 +2,14 @@
 
 Die [Festivalseite](https://vebzyyhere.github.io/woodbeat/) bleibt offen. Der [Orga-Bereich](https://vebzyyhere.github.io/woodbeat/orga.html) benötigt ein bestätigtes persönliches Konto und eine separate Freigabe. Der öffentliche Link, der Browser eines Gastes und ein Einladungslink reichen dafür jeweils nicht aus.
 
+## Umfrage im Freundeskreis
+
+Teile den [direkten Umfragelink](https://vebzyyhere.github.io/woodbeat/#abstimmen) oder nutze dort **Umfrage teilen** für eine Einladung ohne Ergebnisse. **Stand teilen** bereitet die aktuellen Favoriten vor. Empfänger selbst auswählen. Wer den Link hat, kann teilnehmen und die gemeinsamen Zahlen abrufen. Eine Abstimmung ist keine Ticketzusage.
+
+Jede Frage erlaubt mehrere Häkchen. Dieselbe Antwort zählt pro Browserkennung höchstens einmal. Zum Ändern denselben Browser auf demselben Gerät verwenden, möglichst kein privates Fenster. Bei **Noch nicht bestätigt** die Seite geöffnet lassen oder später im selben Browser wiederkommen. Der neueste Stand wird nachgesendet. Die Kennung kann unterschiedliche Browser derselben Person nicht zusammenführen. Ein gemeinsam genutztes Browserprofil zählt als eine Teilnahme.
+
+Ein eingetragenes Festivaldatum schließt die Terminabstimmung auch für bereits geöffnete Seiten. Vorhandene Stimmen bleiben erhalten. Die Zahlen beziehen sich nur auf aktuell wählbare Antworten. Mehrfachwahl kann insgesamt mehr als 100 % ergeben.
+
 ## Anmeldung und Orga-Zugänge
 
 1. Im [Orga-Login](https://vebzyyhere.github.io/woodbeat/orga.html) **Erster Zugang · Passwort festlegen** wählen, die freigegebene E-Mail und ein neues, eigenes Passwort mit mindestens zwölf Zeichen eingeben.
@@ -55,7 +63,11 @@ Die private Kostenaufteilung und mögliche Zahlungen für Tickets oder Getränke
 
 ## Technische Hinweise
 
-Die bestehende Datenbank hat die Erweiterung bereits. Für ein neues Projekt zuerst `supabase/setup.sql`, anschließend einmal `supabase/crew.sql`, gefolgt von `supabase/planung.sql`, `supabase/finanzen.sql`, `supabase/mottos.sql` und `supabase/mehrfachwahl.sql` ausführen. Für eine neue Installation das erste Verwaltungskonto im Supabase SQL-Editor per `insert into wb_team.orga(email,verwaltung) values (lower('name@example.org'),true);` mit der richtigen Adresse freigeben. Keine echten Adressen im Repository speichern. Das Schema `wb_team` bleibt außerhalb der öffentlich exponierten API-Schemas. Gast- und Orga-Funktionen haben getrennte Rechte. Die Anmeldung verwendet Supabase Auth mit E-Mail und Passwort, der Zugriffstoken bleibt im Speicher des Orga-Tabs. Die Website enthält ausschließlich den öffentlichen Projektschlüssel.
+Für ein neues Projekt zuerst `supabase/setup.sql`, anschließend einmal `supabase/crew.sql`, gefolgt von `supabase/planung.sql`, `supabase/finanzen.sql`, `supabase/mottos.sql`, `supabase/mehrfachwahl.sql` und den Dateien in `supabase/migrations/` in zeitlicher Reihenfolge ausführen. Bestehende Installationen nur um fehlende Migrationen erweitern. Alte Skripte können die Schutzregeln überschreiben.
+
+Für eine neue Installation das erste Verwaltungskonto im Supabase SQL-Editor per `insert into wb_team.orga(email,verwaltung) values (lower('name@example.org'),true);` mit der richtigen Adresse freigeben. Keine echten Adressen im Repository speichern. Das Schema `wb_team` bleibt außerhalb der öffentlich exponierten API-Schemas. Gast- und Orga-Funktionen haben getrennte Rechte. Die Anmeldung verwendet Supabase Auth mit E-Mail und Passwort, der Zugriffstoken bleibt im Speicher des Orga-Tabs. Die Website enthält ausschließlich den öffentlichen Projektschlüssel.
+
+Beim Ändern der Optionen die Schlüssel in `src/data.js` und der SQL-Funktion `wb_team.optionen` abgleichen. `wb_vote` nimmt pro Frage eine vollständige Auswahl mit aufsteigender Revision an. Auch eine Abwahl behält ihren letzten Stand. Der frühere Aufruf `cast_vote` bleibt bis zur ersten revisionierten Änderung je Browser und Frage möglich. Die bisherigen Speicherschlüssel werden gelesen, neue Änderungen liegen unter `woodbeat-wahl-<frage>`.
 
 Vor dem nächsten Festival Zusagen, Beiträge und Privatsphäre mit der Orga prüfen. Der Datenbestand ist für eine Ausgabe ausgelegt. Verbrauchte Einladungen und nicht mehr benötigte Einträge nach Absprache mit der Orga entfernen.
 
@@ -67,3 +79,5 @@ npm install --prefix "$testdir" @electric-sql/pglite@0.3.14
 cp scripts/crew-check.mjs "$testdir/"
 node "$testdir/crew-check.mjs"
 ```
+
+Nach `npm ci`, `npm test` und `npm run build` prüft `node scripts/poll-check.mjs` den gebauten Stand in einem isolierten Browser. Dafür muss Playwright im Node-Suchpfad verfügbar sein. `CHROME` kann auf ein vorhandenes Chrome zeigen. Alle fremden Netzwerkaufrufe werden im Test abgefangen. Ein normaler lokaler Seitenaufruf greift dagegen auf die echte Datenbank zu.

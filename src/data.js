@@ -108,6 +108,9 @@ export const UMFRAGEN = [
 ];
 
 export const UMFRAGEN_SHARE ='So steht die Abstimmung für WoodBeat 2027 🌲';
+export const UMFRAGEN_EINLADUNG = () => FESTIVAL.datumBekannt
+  ? 'WoodBeat 2027 🌲 Welche Musik und welches Motto wünscht ihr euch? Stimmt mit ab!'
+  : 'WoodBeat 2027 🌲 An welchen Wochenenden könnt ihr? Stimmt auch über Musik und Motto ab. Mehrere Antworten sind möglich!';
 
 // ============================================================
 // LINE-UP — Ein leeres Namensfeld gibt den Slot für Anfragen frei.
@@ -331,6 +334,6 @@ export const FAQ = [
   },
   {
     q: 'Wie werden die Umfragen ausgezählt?',
-    a: 'Du kannst bei jeder Frage mehrere Antworten ankreuzen. Jedes Gerät zählt je Antwort einmal. Die Prozentzahl zeigt, wie viele der Teilnehmenden diese Antwort gewählt haben. Darum können alle Antworten zusammen mehr als 100 % ergeben. Tippe erneut, um ein Häkchen zu entfernen.',
+    a: 'Jeder Browser zählt pro Antwort einmal. Nutze zum Ändern denselben Browser auf demselben Gerät. Ein anderer Browser oder gelöschte Websitedaten können zu Doppelstimmen führen. Die Prozentzahl bezieht sich auf alle, die bei dieser Frage mindestens ein Häkchen gesetzt haben. Zusammen können es mehr als 100 % sein. Die Abstimmung ist keine Zusage.',
   },
 ];
